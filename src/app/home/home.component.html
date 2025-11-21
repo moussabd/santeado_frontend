@@ -1,0 +1,305 @@
+<app-sidebar></app-sidebar>
+
+<!-- Header avec boutons et notifications -->
+<div class="ml-72">
+    <!-- <div class="fixed top-4 right-4 z-40">
+        <div class="relative">
+            <button (click)="toggleNotifications()" class="bg-white p-3 rounded-full shadow-lg hover:bg-gray-50 transition relative border border-gray-200">
+        <i class="bi bi-bell text-2xl text-gray-600"></i>
+        <span *ngIf="notifications.length > 0" class="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-5 h-5 text-xs flex items-center justify-center notification-badge">
+          {{ notifications.length }}
+        </span>
+      </button>
+
+    <div *ngIf="showNotifications" class="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl z-50 max-h-96 overflow-y-auto border border-gray-200">
+        <div class="p-4 border-b bg-gray-50 rounded-t-xl">
+            <h3 class="font-semibold text-gray-800 flex items-center gap-2">
+                <i class="bi bi-bell"></i> Notifications
+            </h3>
+        </div>
+
+        <div *ngIf="notifications.length === 0" class="p-6 text-center text-gray-500">
+            <i class="bi bi-bell-slash text-3xl mb-2 block"></i>
+            <p>Aucune notification</p>
+        </div>
+
+        <div *ngFor="let notif of notifications" class="p-4 border-b hover:bg-blue-50 cursor-pointer transition" (click)="markAsRead(notif.id)">
+            <div class="flex items-start gap-3">
+                <div class="flex-shrink-0">
+                    <i class="bi bi-calendar-check text-blue-500 text-lg" *ngIf="notif.type === 'RDV_CONFIRME'"></i>
+                    <i class="bi bi-file-medical text-green-500 text-lg" *ngIf="notif.type === 'DOSSIER_MEDICAL'"></i>
+                    <i class="bi bi-info-circle text-purple-500 text-lg" *ngIf="notif.type === 'AUTRE'"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <h4 class="font-semibold text-gray-800 text-sm truncate">{{ notif.titre }}</h4>
+                    <p class="text-sm text-gray-600 mt-1 line-clamp-2">{{ notif.message }}</p>
+                    <span class="text-xs text-gray-400 mt-1 block">{{ notif.dateCreation | date:'dd/MM/yy à HH:mm' }}</span>
+                </div>
+                <button class="flex-shrink-0 text-gray-400 hover:text-gray-600 transition" (click)="$event.stopPropagation(); markAsRead(notif.id)">
+              <i class="bi bi-x-lg text-sm"></i>
+            </button>
+            </div>
+        </div>
+
+        <div class="p-3 border-t bg-gray-50 rounded-b-xl">
+            <button class="text-xs text-blue-600 hover:text-blue-800 transition" (click)="markAllAsRead()">
+            Tout marquer comme lu
+          </button>
+        </div>
+    </div>
+</div>
+</div> -->
+
+    <!-- Barre d'actions principale -->
+    <div class="bg-gradient-to-r from-blue-600 to-indigo-700 p-6 shadow-lg">
+        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-white">Tableau de Bord Patient</h1>
+                <p class="text-blue-100 mt-1">Gérez vos rendez-vous et vos documents médicaux</p>
+            </div>
+
+            <div class="flex flex-wrap gap-3">
+                <button (click)="allerMesRdv()" class="bg-white text-blue-600 px-6 py-3 rounded-xl shadow hover:bg-blue-50 transition flex items-center gap-2 font-semibold">
+          <i class="bi bi-calendar-check text-lg"></i> 
+          Mes Rendez-vous
+        </button>
+
+                <button (click)="allerMesFiches()" class="bg-white text-blue-600 px-6 py-3 rounded-xl shadow hover:bg-blue-50 transition flex items-center gap-2 font-semibold">
+          <i class="bi bi-file-medical text-lg"></i> 
+          Mes Fiches Médicales
+        </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Contenu principal -->
+<div class="main-container ml-72 p-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+    <!-- Formulaire de prise de rendez-vous -->
+    <div class="form-container bg-white p-8 rounded-2xl shadow-lg border border-gray-100 space-y-6">
+        <div class="flex items-center gap-3 mb-2">
+            <div class="bg-green-100 p-3 rounded-xl">
+                <i class="bi bi-calendar2-check text-green-600 text-2xl"></i>
+            </div>
+            <div>
+                <h2 class="text-2xl font-bold text-gray-800">Prise de Rendez-vous</h2>
+                <p class="text-gray-600 text-sm">Trouvez et réservez votre professionnel de santé</p>
+            </div>
+        </div>
+
+        <!-- Champ Adresse -->
+        <div class="space-y-2">
+            <label for="adresse" class="input-label flex items-center gap-2">
+        <i class="bi bi-geo-alt text-blue-500"></i>
+        Localisation
+      </label>
+            <div class="relative">
+                <input id="adresse" type="text" [(ngModel)]="searchQuery" (keyup.enter)="searchLocation()" placeholder="Votre adresse actuelle..." class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                />
+                <i class="bi bi-geo-alt absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+            </div>
+            <p class="text-xs text-gray-500">L'adresse est détectée automatiquement. Modifiez-la et appuyez sur Entrée.</p>
+        </div>
+
+        <!-- Critères de recherche -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Spécialité -->
+            <div class="space-y-2">
+                <label for="specialite" class="input-label flex items-center gap-2">
+          <i class="bi bi-heart-pulse text-red-500"></i>
+          Spécialité
+        </label>
+                <div class="relative">
+                    <select id="specialite" [(ngModel)]="selectedSpecialite" (change)="search()" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition appearance-none bg-white">
+            <option *ngFor="let s of specialites" [value]="s" [selected]="s === 'Généraliste'">
+              {{ s }}
+            </option>
+          </select>
+                    <i class="bi bi-chevron-down absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                    <i class="bi bi-heart-pulse absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                </div>
+            </div>
+
+            <!-- Tarif Max -->
+            <div class="space-y-2">
+                <label for="tarif" class="input-label flex items-center gap-2">
+          <i class="bi bi-currency-euro text-green-500"></i>
+          Tarif max (XOF)
+        </label>
+                <div class="relative">
+                    <input type="number" id="tarif" [(ngModel)]="tarifMax" (change)="search()" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" />
+                    <i class="bi bi-currency-euro absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rayon -->
+        <div class="space-y-2">
+            <label for="rayon" class="input-label flex items-center gap-2">
+        <i class="bi bi-geo-alt text-purple-500"></i>
+        Rayon de recherche
+      </label>
+            <div class="relative">
+                <input type="number" id="rayon" [(ngModel)]="rayonKm" (change)="search()" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" />
+                <i class="bi bi-geo-alt absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                <span class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500">km</span>
+            </div>
+        </div>
+
+        <!-- Sélection du professionnel -->
+        <div class="space-y-2">
+            <label for="pro" class="input-label flex items-center gap-2">
+        <i class="bi bi-person-badge text-orange-500"></i>
+        Professionnel (facultatif)
+      </label>
+            <div class="relative">
+                <select id="pro" [(ngModel)]="selectedPro" (change)="onProSelected()" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition appearance-none bg-white">
+          <option [ngValue]="null">-- Choisir un professionnel --</option>
+          <option *ngFor="let pro of filteredPros" [ngValue]="pro">
+            Dr. {{ pro.prenom }} {{ pro.nom }} — {{ pro.specialite }}
+          </option>
+        </select>
+                <i class="bi bi-chevron-down absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                <i class="bi bi-person-badge absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+            </div>
+            <p class="text-xs text-gray-500">Laissez vide pour voir tous les professionnels correspondant à vos critères</p>
+        </div>
+
+        <!-- Date et créneau -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Date -->
+            <div class="space-y-2">
+                <label for="date" class="input-label flex items-center gap-2">
+          <i class="bi bi-calendar-date text-purple-500"></i>
+          Date souhaitée
+        </label>
+                <div class="relative">
+                    <input type="date" id="date" [(ngModel)]="rendezVousDate" (change)="onDateSelected()" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" />
+                    <i class="bi bi-calendar-date absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                </div>
+            </div>
+
+            <!-- Créneau -->
+            <div class="space-y-2" *ngIf="creneauxDisponibles.length > 0">
+                <label for="creneau" class="input-label flex items-center gap-2">
+          <i class="bi bi-clock text-blue-500"></i>
+          Créneau disponible
+        </label>
+                <div class="relative">
+                    <select id="creneau" [(ngModel)]="selectedCreneau" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition appearance-none bg-white">
+            <option *ngFor="let c of creneauxDisponibles" [value]="c">
+              {{ c | date: 'HH:mm' }}
+            </option>
+          </select>
+                    <i class="bi bi-chevron-down absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400 pointer-events-none"></i>
+                    <i class="bi bi-clock absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- Bouton de réservation -->
+        <button (click)="prendreRendezVous()" class="btn-primary w-full py-4 bg-green-600 hover:bg-green-700 text-white rounded-xl shadow-lg transition flex items-center justify-center gap-2 font-semibold text-lg mt-4">
+      <i class="bi bi-check2-circle text-xl"></i> 
+      Confirmer le Rendez-vous
+    </button>
+
+        <!-- Indicateur de résultats -->
+        <div *ngIf="filteredPros.length > 0" class="bg-blue-50 border border-blue-200 rounded-xl p-4 mt-4">
+            <div class="flex items-center gap-3">
+                <i class="bi bi-info-circle text-blue-500 text-xl"></i>
+                <div>
+                    <p class="text-blue-800 font-medium">{{ filteredPros.length }} professionnel(s) trouvé(s)</p>
+                    <p class="text-blue-600 text-sm">Sélectionnez un professionnel pour voir les disponibilités</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Carte et résultats -->
+    <div class="space-y-6">
+        <!-- Carte -->
+        <div class="bg-white p-6 rounded-2xl shadow-lg border border-gray-100">
+            <div class="flex items-center gap-3 mb-4">
+                <div class="bg-blue-100 p-3 rounded-xl">
+                    <i class="bi bi-map text-blue-600 text-2xl"></i>
+                </div>
+                <div>
+                    <h2 class="text-2xl font-bold text-gray-800">Carte Interactive</h2>
+                    <p class="text-gray-600 text-sm">Localisation des professionnels de santé</p>
+                </div>
+            </div>
+            <div id="map" class="map-card rounded-xl shadow-inner h-96"></div>
+        </div>
+
+        <!-- Résultats en temps réel -->
+        <div *ngIf="filteredPros.length > 0" class="bg-white p-6 rounded-2xl shadow-lg border border-gray-100">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+                <i class="bi bi-list-ul text-indigo-500"></i> Professionnels Disponibles
+            </h3>
+            <div class="space-y-3 max-h-80 overflow-y-auto">
+                <div *ngFor="let pro of filteredPros" class="border border-gray-200 rounded-xl p-4 hover:border-blue-300 transition cursor-pointer" [class.border-blue-400]="selectedPro?.id === pro.id" (click)="selectedPro = pro; onProSelected()">
+                    <div class="flex items-start gap-3">
+                        <img [src]="pro.nom || 'assets/images/doctors/doctor-default.jpg'" alt="{{ pro.prenom }} {{ pro.nom }}" class="w-12 h-12 rounded-lg object-cover">
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-gray-800">Dr. {{ pro.prenom }} {{ pro.nom }}</h4>
+                            <p class="text-blue-600 text-sm">{{ pro.specialite }}</p>
+                            <!-- <p class="text-gray-600 text-sm mt-1">
+                                <i class="bi bi-geo-alt text-xs mr-1"></i> À {{ pro.distance | number:'1.1-1' }} km
+                            </p>
+                            <div class="flex items-center justify-between mt-2">
+                                <span class="text-green-600 font-semibold">{{ pro.tarif }} XOF</span>
+                                <span class="text-xs px-2 py-1 rounded-full" [class.bg-green-100]="pro.disponible" [class.bg-red-100]="!pro.disponible" [class.text-green-800]="pro.disponible" [class.text-red-800]="!pro.disponible">
+                  {{ pro.disponible ? 'Disponible' : 'Non disponible' }}
+                </span>
+                            </div> -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal d'erreur -->
+<div *ngIf="showErrorModal" class="fixed inset-0 flex items-center justify-center z-50">
+    <div class="absolute inset-0 bg-opacity-40 backdrop-blur-sm" (click)="fermerErrorModal()"></div>
+    <div class="glass-card relative max-w-md w-full p-8 rounded-2xl shadow-2xl animate-fadeInUp z-10 bg-white">
+        <div class="flex justify-center mb-4">
+            <i class="bi bi-exclamation-triangle-fill text-red-500 text-5xl"></i>
+        </div>
+        <h3 class="text-xl font-bold text-center text-gray-800 mb-2">Informations manquantes</h3>
+        <p class="text-center text-gray-600 mb-6">
+            Veuillez sélectionner un praticien, une date et un créneau pour continuer.
+        </p>
+        <div class="flex justify-center">
+            <button (click)="fermerErrorModal()" class="bg-red-500 text-white px-8 py-3 rounded-xl shadow hover:bg-red-600 transition font-semibold">
+        Compris
+      </button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal de confirmation -->
+<div *ngIf="showSuccessModal" class="fixed inset-0 flex items-center justify-center z-50">
+    <div class="absolute inset-0 bg-black bg-opacity-40 backdrop-blur-sm" (click)="fermerSuccessModal()"></div>
+    <div class="glass-card relative max-w-md w-full p-8 rounded-2xl shadow-2xl animate-fadeInUp z-10 bg-white">
+        <div class="flex justify-center mb-6">
+            <i class="bi bi-check-circle-fill text-green-500 text-6xl"></i>
+        </div>
+        <h2 class="text-2xl font-bold text-center text-gray-800 mb-4">Rendez-vous confirmé 🎉</h2>
+        <p class="text-center text-gray-600 mb-6">
+            Votre rendez-vous avec
+            <span class="font-semibold">Dr. {{ selectedPro?.prenom }} {{ selectedPro?.nom }}</span> est confirmé pour le
+            <span class="font-semibold">{{ rendezVousDate | date: 'fullDate' }}</span> à <span class="font-semibold">{{ selectedCreneau }}</span>.
+        </p>
+        <div class="flex flex-col sm:flex-row gap-3">
+            <button (click)="fermerSuccessModal()" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-xl shadow hover:bg-gray-300 transition font-semibold flex-1">
+        Fermer
+      </button>
+            <button (click)="allerMesRdv()" class="bg-blue-600 text-white px-6 py-3 rounded-xl shadow hover:bg-blue-700 transition font-semibold flex-1">
+        Voir mes rendez-vous
+      </button>
+        </div>
+    </div>
+</div>

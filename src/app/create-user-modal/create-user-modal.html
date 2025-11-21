@@ -1,0 +1,267 @@
+<!-- components/create-user-modal/create-user-modal.component.html -->
+<div class="modal fade show d-block" tabindex="-1" role="dialog" *ngIf="showModal" (click)="onBackdropClick($event)">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable" role="document" (click)="$event.stopPropagation()">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title">
+                    <i class="fas fa-user-plus me-2"></i> Créer un nouvel utilisateur
+                </h5>
+                <button type="button" class="btn-close btn-close-white" (click)="close()" [disabled]="loading"></button>
+            </div>
+
+            <form [formGroup]="userForm" (ngSubmit)="onSubmit()">
+                <div class="modal-body">
+                    <!-- Message d'erreur -->
+                    <div *ngIf="errorMessage" class="alert alert-danger d-flex align-items-center">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <span>{{ errorMessage }}</span>
+                    </div>
+
+                    <div class="row">
+                        <!-- Colonne gauche - Champs communs -->
+                        <div class="col-md-6">
+                            <h6 class="border-bottom pb-2 text-primary">
+                                <i class="fas fa-id-card me-1"></i> Informations de base
+                            </h6>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Rôle <span class="text-danger">*</span></label>
+                                <select class="form-select" formControlName="role" [class.is-invalid]="role?.invalid && role?.touched">
+                  <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
+                </select>
+                                <div class="invalid-feedback" *ngIf="role?.errors?.['required']">
+                                    Le rôle est obligatoire
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Nom <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" formControlName="nom" placeholder="Dupont" [class.is-invalid]="nom?.invalid && nom?.touched">
+                                        <div class="invalid-feedback" *ngIf="nom?.errors?.['required']">
+                                            Le nom est obligatoire
+                                        </div>
+                                        <div class="invalid-feedback" *ngIf="nom?.errors?.['minlength']">
+                                            Le nom doit contenir au moins 2 caractères
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Prénom <span class="text-danger">*</span></label>
+                                        <input type="text" class="form-control" formControlName="prenom" placeholder="Jean" [class.is-invalid]="prenom?.invalid && prenom?.touched">
+                                        <div class="invalid-feedback" *ngIf="prenom?.errors?.['required']">
+                                            Le prénom est obligatoire
+                                        </div>
+                                        <div class="invalid-feedback" *ngIf="prenom?.errors?.['minlength']">
+                                            Le prénom doit contenir au moins 2 caractères
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">Sexe <span class="text-danger">*</span></label>
+                                        <select class="form-select" formControlName="sexe" [class.is-invalid]="sexe?.invalid && sexe?.touched">
+                      <option value="">Sélectionner</option>
+                      <option value="M">Masculin</option>
+                      <option value="F">Féminin</option>
+                    </select>
+                                        <div class="invalid-feedback" *ngIf="sexe?.errors?.['required']">
+                                            Le sexe est obligatoire
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Email <span class="text-danger">*</span></label>
+                                <input type="email" class="form-control" formControlName="email" placeholder="jean.dupont@example.com" [class.is-invalid]="email?.invalid && email?.touched">
+                                <div class="invalid-feedback" *ngIf="email?.errors?.['required']">
+                                    L'email est obligatoire
+                                </div>
+                                <div class="invalid-feedback" *ngIf="email?.errors?.['email']">
+                                    Format d'email invalide
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Téléphone <span class="text-danger">*</span></label>
+                                <input type="tel" class="form-control" formControlName="telephone" placeholder="+33 1 23 45 67 89" [class.is-invalid]="telephone?.invalid && telephone?.touched">
+                                <div class="invalid-feedback" *ngIf="telephone?.errors?.['required']">
+                                    Le téléphone est obligatoire
+                                </div>
+                                <div class="invalid-feedback" *ngIf="telephone?.errors?.['pattern']">
+                                    Format de téléphone invalide
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label fw-semibold">Adresse <span class="text-danger">*</span></label>
+                                <textarea class="form-control" rows="2" formControlName="adresse" placeholder="123 Avenue des Champs-Élysées, 75008 Paris" [class.is-invalid]="adresse?.invalid && adresse?.touched"></textarea>
+                                <div class="invalid-feedback" *ngIf="adresse?.errors?.['required']">
+                                    L'adresse est obligatoire
+                                </div>
+                                <div class="invalid-feedback" *ngIf="adresse?.errors?.['minlength']">
+                                    L'adresse doit contenir au moins 5 caractères
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Colonne droite - Champs spécifiques -->
+                        <div class="col-md-6">
+                            <!-- Champs spécifiques Patient -->
+                            <div *ngIf="isPatient">
+                                <h6 class="border-bottom pb-2 text-success">
+                                    <i class="fas fa-user-injured me-1"></i> Informations Patient
+                                </h6>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Lieu de naissance <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" formControlName="lieuNaissance" placeholder="Paris" [class.is-invalid]="lieuNaissance?.invalid && lieuNaissance?.touched">
+                                    <div class="invalid-feedback" *ngIf="lieuNaissance?.errors?.['required']">
+                                        Le lieu de naissance est obligatoire
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Date de naissance <span class="text-danger">*</span></label>
+                                    <input type="date" class="form-control" formControlName="dateNaissance" [class.is-invalid]="dateNaissance?.invalid && dateNaissance?.touched">
+                                    <div class="invalid-feedback" *ngIf="dateNaissance?.errors?.['required']">
+                                        La date de naissance est obligatoire
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Situation familiale</label>
+                                    <select class="form-select" formControlName="situationFamiliale">
+                    <option value="">Sélectionner</option>
+                    <option *ngFor="let situation of situationsFamiliales" [value]="situation">
+                      {{ situation }}
+                    </option>
+                  </select>
+                                </div>
+                            </div>
+
+                            <!-- Champs spécifiques ProSante -->
+                            <div *ngIf="isProSante">
+                                <h6 class="border-bottom pb-2 text-info">
+                                    <i class="fas fa-user-md me-1"></i> Informations Professionnel
+                                </h6>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Spécialité <span class="text-danger">*</span></label>
+                                    <select class="form-select" formControlName="specialite" [class.is-invalid]="specialite?.invalid && specialite?.touched">
+                    <option value="">Sélectionner une spécialité</option>
+                    <option *ngFor="let spec of specialites" [value]="spec">{{ spec }}</option>
+                  </select>
+                                    <div class="invalid-feedback" *ngIf="specialite?.errors?.['required']">
+                                        La spécialité est obligatoire
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Tarif (€) <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" formControlName="tarif" min="0" step="0.01" placeholder="50.00" [class.is-invalid]="tarif?.invalid && tarif?.touched">
+                                        <span class="input-group-text">€</span>
+                                    </div>
+                                    <div class="invalid-feedback" *ngIf="tarif?.errors?.['required']">
+                                        Le tarif est obligatoire
+                                    </div>
+                                    <div class="invalid-feedback" *ngIf="tarif?.errors?.['min']">
+                                        Le tarif doit être positif
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Description</label>
+                                    <textarea class="form-control" rows="3" formControlName="description" placeholder="Description du professionnel, expériences, formations..."></textarea>
+                                    <div class="form-text">
+                                        Optionnel - Décrivez brièvement le professionnel
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Champs spécifiques Admin -->
+                            <div *ngIf="isAdmin">
+                                <h6 class="border-bottom pb-2 text-warning">
+                                    <i class="fas fa-user-cog me-1"></i> Informations Administrateur
+                                </h6>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Niveau d'accès <span class="text-danger">*</span></label>
+                                    <select class="form-select" formControlName="niveauAcces" [class.is-invalid]="niveauAcces?.invalid && niveauAcces?.touched">
+                    <option *ngFor="let niveau of niveauxAcces" [value]="niveau">
+                      {{ niveau === 'COMPLET' ? 'Accès complet' : 
+                         niveau === 'LIMITE' ? 'Accès limité' : 'Lecture seule' }}
+                    </option>
+                  </select>
+                                    <div class="invalid-feedback" *ngIf="niveauAcces?.errors?.['required']">
+                                        Le niveau d'accès est obligatoire
+                                    </div>
+                                </div>
+
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Département</label>
+                                    <input type="text" class="form-control" formControlName="departement" placeholder="IT, RH, Médical...">
+                                </div>
+
+                                <div class="form-check form-switch mb-3">
+                                    <input class="form-check-input" type="checkbox" formControlName="estSuperAdmin" role="switch">
+                                    <label class="form-check-label fw-semibold">Super administrateur</label>
+                                    <div class="form-text">
+                                        Donne tous les droits sur le système
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Coordonnées géographiques (communes) -->
+                            <h6 class="border-bottom pb-2 mt-3 text-secondary">
+                                <i class="fas fa-map-marker-alt me-1"></i> Localisation
+                            </h6>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Latitude</label>
+                                        <input type="number" class="form-control" formControlName="latitude" step="any" placeholder="48.8566">
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="mb-3">
+                                        <label class="form-label">Longitude</label>
+                                        <input type="number" class="form-control" formControlName="longitude" step="any" placeholder="2.3522">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="alert alert-info py-2">
+                                <small>
+                  <i class="fas fa-info-circle me-1"></i>
+                  Les coordonnées géographiques sont optionnelles et utilisées pour la géolocalisation.
+                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" (click)="close()" [disabled]="loading">
+            <i class="fas fa-times me-1"></i>
+            Annuler
+          </button>
+                    <button type="submit" class="btn btn-primary" [disabled]="loading || userForm.invalid">
+            <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+            <i class="fas fa-save me-1" *ngIf="!loading"></i>
+            {{ loading ? 'Création...' : 'Créer l\'utilisateur' }}
+          </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Backdrop -->
+<div class="modal-backdrop fade show" *ngIf="showModal" (click)="close()"></div>

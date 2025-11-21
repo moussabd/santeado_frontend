@@ -1,0 +1,212 @@
+<div [formGroup]="form" class="form-container bg-white p-8 rounded-2xl shadow-lg border border-gray-100 space-y-8">
+
+    <!-- En-tête principal -->
+    <div class="flex items-center gap-3 mb-2">
+        <div class="bg-indigo-100 p-3 rounded-xl">
+            <i class="bi bi-heart-pulse text-indigo-600 text-2xl"></i>
+        </div>
+        <div>
+            <h2 class="text-2xl font-bold text-gray-800">Examen Clinique</h2>
+            <p class="text-gray-600 text-sm">Signes vitaux, examen physique et observations générales</p>
+        </div>
+    </div>
+
+    <!-- Signes Vitaux -->
+    <div class="space-y-6">
+        <div class="flex items-center gap-3">
+            <div class="bg-indigo-100 p-3 rounded-xl">
+                <i class="bi bi-activity text-indigo-600 text-xl"></i>
+            </div>
+            <div>
+                <h3 class="text-xl font-semibold text-gray-900">Constantes Vitales</h3>
+                <p class="text-gray-600 text-sm">Mesures des paramètres physiologiques de base</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <ng-container *ngFor="let champ of signesVitaux">
+                <div class="space-y-2">
+                    <label class="input-label flex items-center gap-2">
+                        <i class="bi" [class]="getSigneVitauxIcon(champ.control)"></i>
+                        {{ champ.label }}
+                    </label>
+                    <div class="relative">
+                        <input [type]="champ.type" [formControlName]="champ.control" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" [placeholder]="getPlaceholder(champ.control)"
+                        />
+                        <i class="bi bi-activity absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+            </ng-container>
+        </div>
+    </div>
+
+    <!-- Bilan Physique -->
+    <div class="space-y-6">
+        <div class="flex items-center gap-3">
+            <div class="bg-emerald-100 p-3 rounded-xl">
+                <i class="bi bi-file-medical text-emerald-600 text-xl"></i>
+            </div>
+            <div>
+                <h3 class="text-xl font-semibold text-gray-900">Examen Physique</h3>
+                <p class="text-gray-600 text-sm">Observations spécifiques par région anatomique</p>
+            </div>
+        </div>
+
+        <div formArrayName="bilanPhysique" class="space-y-6">
+            <!-- Dernier élément du FormArray -->
+            <ng-container *ngFor="let bilan of bilanPhysique.controls; let i = index">
+                <div *ngIf="i === bilanPhysique.length - 1" [formGroupName]="i" class="bg-gray-50 p-6 rounded-2xl border-2 border-dashed border-gray-300 space-y-4">
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- Partie du corps -->
+                        <div class="space-y-2">
+                            <label class="input-label flex items-center gap-2">
+                                <i class="bi bi-geo-alt text-blue-500"></i>
+                                Partie du corps *
+                            </label>
+                            <div class="relative">
+                                <input type="text" formControlName="partie" placeholder="Ex: Abdomen, Thorax, Tête..." class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" />
+                                <i class="bi bi-geo-alt absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            </div>
+                        </div>
+
+                        <!-- Observation -->
+                        <div class="space-y-2">
+                            <label class="input-label flex items-center gap-2">
+                                <i class="bi bi-eye text-green-500"></i>
+                                Observation *
+                            </label>
+                            <div class="relative">
+                                <input type="text" formControlName="observation" placeholder="Ex: Sensibilité à la palpation..." class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" />
+                                <i class="bi bi-eye absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bouton de suppression -->
+                    <div class="flex justify-end">
+                        <button type="button" (click)="removeBilanPhysique(i)" class="bg-red-100 text-red-600 px-4 py-2 rounded-xl hover:bg-red-200 transition flex items-center gap-2 text-sm font-semibold">
+                            <i class="bi bi-trash"></i>
+                            Supprimer cet élément
+                        </button>
+                    </div>
+                </div>
+            </ng-container>
+
+            <!-- Bouton d'ajout -->
+            <button type="button" (click)="addBilanPhysique()" class="bg-blue-600 text-white px-6 py-3 rounded-xl shadow hover:bg-blue-700 transition flex items-center gap-2 font-semibold">
+                <i class="bi bi-plus-circle"></i>
+                Ajouter un élément d'examen
+            </button>
+
+            <!-- Résumé du Bilan Physique -->
+            <div *ngIf="bilanPhysique.length > 0" class="mt-6">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="bi bi-list-check text-indigo-600"></i>
+                    <h4 class="font-semibold text-gray-800">Résumé du Bilan Physique</h4>
+                    <span class="bg-indigo-100 text-indigo-800 px-2 py-1 rounded-full text-xs font-semibold">
+                        {{ bilanPhysique.length }} élément(s)
+                    </span>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div *ngFor="let bilan of bilanPhysique.controls; let i = index" class="bg-white p-4 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition">
+                        <div class="flex justify-between items-start">
+                            <div class="flex-1">
+                                <h5 class="font-semibold text-blue-600 text-sm">{{ bilan.value.partie || 'Non spécifié' }}</h5>
+                                <p class="text-gray-700 text-sm mt-1">{{ bilan.value.observation || 'Aucune observation' }}</p>
+                            </div>
+                            <button type="button" (click)="removeBilanPhysique(i)" class="text-gray-400 hover:text-red-600 transition ml-2">
+                                <i class="bi bi-x-lg text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Observations Générales -->
+    <div class="space-y-6">
+        <div class="flex items-center gap-3">
+            <div class="bg-yellow-100 p-3 rounded-xl">
+                <i class="bi bi-clipboard-plus text-yellow-600 text-xl"></i>
+            </div>
+            <div>
+                <h3 class="text-xl font-semibold text-gray-900">Observations Générales</h3>
+                <p class="text-gray-600 text-sm">Remarques et commentaires cliniques</p>
+            </div>
+        </div>
+
+        <div formArrayName="observations" class="space-y-4">
+            <!-- Champ d'ajout d'observation -->
+            <div class="flex items-end gap-4">
+                <div class="flex-1 space-y-2">
+                    <label class="input-label flex items-center gap-2">
+                        <i class="bi bi-chat-left-text text-purple-500"></i>
+                        Nouvelle observation
+                    </label>
+                    <div class="relative">
+                        <input type="text" [formControl]="chipInputControl" (keydown)="handleObservationInput($event)" placeholder="Ex: Patient fébrile, conscient et orienté..." class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                        />
+                        <i class="bi bi-chat-left-text absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                    <p class="text-xs text-gray-500">
+                        Appuyez sur Entrée ou cliquez sur + pour ajouter
+                    </p>
+                </div>
+
+                <button type="button" (click)="addObservationFromClick()" [disabled]="!chipInputControl.value?.trim()" class="bg-green-600 text-white p-3 rounded-xl shadow hover:bg-green-700 transition flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+                    title="Ajouter cette observation">
+                    <i class="bi bi-plus-lg text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Liste des observations -->
+            <div *ngIf="observations.length > 0" class="mt-6">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="bi bi-card-checklist text-purple-600"></i>
+                    <h4 class="font-semibold text-gray-800">Observations enregistrées</h4>
+                    <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded-full text-xs font-semibold">
+                        {{ observations.length }} observation(s)
+                    </span>
+                </div>
+
+                <div class="flex flex-wrap gap-3">
+                    <div *ngFor="let observation of observations.controls; let i = index" class="bg-purple-100 text-purple-800 px-4 py-3 rounded-xl text-sm font-medium flex items-center gap-3 group">
+                        <span class="flex-1 min-w-0">{{ observation.value }}</span>
+                        <button type="button" (click)="removeObservation(i)" class="text-purple-600 hover:text-purple-800 transition opacity-0 group-hover:opacity-100" [attr.aria-label]="'Supprimer ' + observation.value">
+                            <i class="bi bi-x text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- État vide -->
+            <div *ngIf="observations.length === 0" class="bg-gray-50 rounded-xl p-6 text-center">
+                <i class="bi bi-chat-square-text text-gray-400 text-2xl mb-2"></i>
+                <p class="text-gray-500 text-sm">Aucune observation pour le moment</p>
+                <p class="text-gray-400 text-xs mt-1">Ajoutez vos premières observations cliniques</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions globales -->
+    <div class="flex justify-between items-center pt-6 border-t border-gray-200">
+        <div class="text-sm text-gray-500 flex items-center gap-2">
+            <i class="bi bi-info-circle"></i> Examen clinique complet enregistré automatiquement
+        </div>
+
+        <div class="flex gap-3">
+            <button type="button" (click)="clearAll()" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-xl shadow hover:bg-gray-300 transition flex items-center gap-2">
+                <i class="bi bi-arrow-clockwise"></i>
+                Tout réinitialiser
+            </button>
+
+            <button type="button" (click)="validateForm()" class="bg-green-600 text-white px-6 py-3 rounded-xl shadow hover:bg-green-700 transition flex items-center gap-2">
+                <i class="bi bi-check2-circle"></i>
+                Valider l'examen
+            </button>
+        </div>
+    </div>
+</div>

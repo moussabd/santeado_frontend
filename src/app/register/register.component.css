@@ -1,0 +1,149 @@
+/* Container principal */
+
+.main-container {
+    background: #f8fafc;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+
+/* Glass effect card */
+
+.glass-card {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(18px);
+    border-radius: 1.2rem;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+    animation: fadeIn 0.8s ease-out;
+    width: 100%;
+    max-width: 640px;
+}
+
+
+/* Titre */
+
+.form-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #1e293b;
+    font-size: 1.6rem;
+    font-weight: bold;
+}
+
+
+/* Inputs */
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.input-label {
+    font-weight: 600;
+    color: #334155;
+    font-size: 0.95rem;
+}
+
+.input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    transition: all 0.3s ease;
+}
+
+.input-wrapper:focus-within {
+    border-color: #10b981;
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+    transform: scale(1.02);
+}
+
+.input-wrapper i {
+    font-size: 1.2rem;
+    color: #64748b;
+}
+
+input,
+select {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 1rem;
+    background: transparent;
+}
+
+
+/* Texte hint */
+
+.hint-text {
+    font-size: 0.85rem;
+    color: #64748b;
+}
+
+
+/* Bouton */
+
+.btn-primary {
+    background: linear-gradient(90deg, #10b981, #34d399);
+    color: #fff;
+    padding: 14px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(90deg, #059669, #10b981);
+    transform: scale(1.03);
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+}
+
+
+/* Checkbox terms */
+
+.form-check-input {
+    accent-color: #10b981;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+.form-check-label {
+    font-size: 0.9rem;
+    color: #475569;
+}
+
+
+/* Champs dynamiques */
+
+.space-y-4 .input-group {
+    margin-top: 10px;
+}
+
+
+/* Animations */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

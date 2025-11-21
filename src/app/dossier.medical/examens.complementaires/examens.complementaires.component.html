@@ -1,0 +1,367 @@
+<div class="form-container bg-white p-8 rounded-2xl shadow-lg border border-gray-100 space-y-8">
+
+    <!-- En-tête principal -->
+    <div class="flex items-center gap-3 mb-2">
+        <div class="bg-blue-100 p-3 rounded-xl">
+            <i class="bi bi-clipboard2-pulse text-blue-600 text-2xl"></i>
+        </div>
+        <div>
+            <h2 class="text-2xl font-bold text-gray-800">Examens Complémentaires</h2>
+            <p class="text-gray-600 text-sm">Analyses biologiques, imagerie médicale et tests diagnostiques</p>
+        </div>
+    </div>
+
+    <div [formGroup]="form" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-6">
+
+        <!-- 🔬 Analyses sanguines -->
+        <div class="exam-card bg-gradient-to-br from-red-50 to-white p-6 rounded-2xl shadow-lg border border-red-100 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-red-100 p-3 rounded-xl">
+                    <i class="bi bi-droplet text-red-600 text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">Analyses Sanguines</h3>
+                    <p class="text-gray-600 text-xs">Hémogramme, biochimie, sérologie</p>
+                </div>
+                <span class="bg-red-100 text-red-800 px-2 py-1 rounded-full text-xs font-semibold ml-auto">
+                    {{ getArray('analysesSanguines').length }}
+                </span>
+            </div>
+
+            <div formArrayName="analysesSanguines" class="space-y-4">
+                <div *ngFor="let group of getArray('analysesSanguines').controls; let i = index" [formGroupName]="i" class="flex gap-3 items-start bg-white p-4 rounded-xl border border-gray-200 hover:border-red-300 transition group">
+                    <div class="flex-1 grid grid-cols-2 gap-3">
+                        <div class="space-y-2">
+                            <label class="input-label flex items-center gap-2 text-sm">
+                                <i class="bi bi-tag text-blue-500"></i>
+                                Paramètre
+                            </label>
+                            <input type="text" formControlName="nom" placeholder="Ex: Glycémie, CRP..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm" />
+                        </div>
+                        <div class="space-y-2">
+                            <label class="input-label flex items-center gap-2 text-sm">
+                                <i class="bi bi-graph-up text-green-500"></i>
+                                Valeur
+                            </label>
+                            <input type="text" formControlName="valeur" placeholder="Ex: 5.2 mmol/L..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm" />
+                        </div>
+                    </div>
+                    <button type="button" (click)="removePair('analysesSanguines', i)" class="text-gray-400 hover:text-red-600 transition opacity-0 group-hover:opacity-100 mt-6">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+
+                <button type="button" (click)="addPair('analysesSanguines')" class="w-full bg-red-600 text-white px-4 py-3 rounded-xl hover:bg-red-700 transition flex items-center justify-center gap-2 font-semibold text-sm">
+                    <i class="bi bi-plus-circle"></i>
+                    Ajouter une analyse sanguine
+                </button>
+            </div>
+        </div>
+
+        <!-- 🚽 Analyses urines -->
+        <div class="exam-card bg-gradient-to-br from-yellow-50 to-white p-6 rounded-2xl shadow-lg border border-yellow-100 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-yellow-100 p-3 rounded-xl">
+                    <i class="bi bi-flask text-yellow-600 text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">Analyses Urinaires</h3>
+                    <p class="text-gray-600 text-xs">ECBU, bandelette urinaire</p>
+                </div>
+                <span class="bg-yellow-100 text-yellow-800 px-2 py-1 rounded-full text-xs font-semibold ml-auto">
+                    {{ getArray('analysesUrines').length }}
+                </span>
+            </div>
+
+            <div formArrayName="analysesUrines" class="space-y-4">
+                <div *ngFor="let group of getArray('analysesUrines').controls; let i = index" [formGroupName]="i" class="flex gap-3 items-start bg-white p-4 rounded-xl border border-gray-200 hover:border-yellow-300 transition group">
+                    <div class="flex-1 grid grid-cols-2 gap-3">
+                        <div class="space-y-2">
+                            <label class="input-label flex items-center gap-2 text-sm">
+                                <i class="bi bi-tag text-blue-500"></i>
+                                Paramètre
+                            </label>
+                            <input type="text" formControlName="nom" placeholder="Ex: Leucocytes, Nitrites..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm" />
+                        </div>
+                        <div class="space-y-2">
+                            <label class="input-label flex items-center gap-2 text-sm">
+                                <i class="bi bi-graph-up text-green-500"></i>
+                                Valeur
+                            </label>
+                            <input type="text" formControlName="valeur" placeholder="Ex: Négatif, 25 cell/μL..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm" />
+                        </div>
+                    </div>
+                    <button type="button" (click)="removePair('analysesUrines', i)" class="text-gray-400 hover:text-red-600 transition opacity-0 group-hover:opacity-100 mt-6">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+
+                <button type="button" (click)="addPair('analysesUrines')" class="w-full bg-yellow-600 text-white px-4 py-3 rounded-xl hover:bg-yellow-700 transition flex items-center justify-center gap-2 font-semibold text-sm">
+                    <i class="bi bi-plus-circle"></i>
+                    Ajouter une analyse urinaire
+                </button>
+            </div>
+        </div>
+
+        <!-- 🧪 Tests spéciaux -->
+        <div class="exam-card bg-gradient-to-br from-purple-50 to-white p-6 rounded-2xl shadow-lg border border-purple-100 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-purple-100 p-3 rounded-xl">
+                    <i class="bi bi-microscope text-purple-600 text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">Tests Spéciaux</h3>
+                    <p class="text-gray-600 text-xs">Tests spécifiques et spécialisés</p>
+                </div>
+                <span class="bg-purple-100 text-purple-800 px-2 py-1 rounded-full text-xs font-semibold ml-auto">
+                    {{ getArray('testsSpeciaux').length }}
+                </span>
+            </div>
+
+            <div formArrayName="testsSpeciaux" class="space-y-4">
+                <div *ngFor="let group of getArray('testsSpeciaux').controls; let i = index" [formGroupName]="i" class="flex gap-3 items-start bg-white p-4 rounded-xl border border-gray-200 hover:border-purple-300 transition group">
+                    <div class="flex-1 grid grid-cols-2 gap-3">
+                        <div class="space-y-2">
+                            <label class="input-label flex items-center gap-2 text-sm">
+                                <i class="bi bi-tag text-blue-500"></i>
+                                Test
+                            </label>
+                            <input type="text" formControlName="nom" placeholder="Ex: PCR COVID-19..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm" />
+                        </div>
+                        <div class="space-y-2">
+                            <label class="input-label flex items-center gap-2 text-sm">
+                                <i class="bi bi-graph-up text-green-500"></i>
+                                Résultat
+                            </label>
+                            <input type="text" formControlName="valeur" placeholder="Ex: Positif, Négatif..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm" />
+                        </div>
+                    </div>
+                    <button type="button" (click)="removePair('testsSpeciaux', i)" class="text-gray-400 hover:text-red-600 transition opacity-0 group-hover:opacity-100 mt-6">
+                        <i class="bi bi-trash"></i>
+                    </button>
+                </div>
+
+                <button type="button" (click)="addPair('testsSpeciaux')" class="w-full bg-purple-600 text-white px-4 py-3 rounded-xl hover:bg-purple-700 transition flex items-center justify-center gap-2 font-semibold text-sm">
+                    <i class="bi bi-plus-circle"></i>
+                    Ajouter un test spécial
+                </button>
+            </div>
+        </div>
+
+        <!-- 📷 Radiographies -->
+        <div class="exam-card bg-gradient-to-br from-blue-50 to-white p-6 rounded-2xl shadow-lg border border-blue-100 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-blue-100 p-3 rounded-xl">
+                    <i class="bi bi-camera text-blue-600 text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">Radiographies</h3>
+                    <p class="text-gray-600 text-xs">Clichés radiologiques standards</p>
+                </div>
+                <span class="bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-xs font-semibold ml-auto">
+                    {{ getArray('radiographies').length }}
+                </span>
+            </div>
+
+            <div formArrayName="radiographies" class="space-y-4">
+                <!-- Champ d'ajout -->
+                <div class="flex items-end gap-3">
+                    <div class="flex-1 space-y-2">
+                        <label class="input-label flex items-center gap-2 text-sm">
+                            <i class="bi bi-plus-circle text-green-500"></i>
+                            Nouvelle radiographie
+                        </label>
+                        <div class="relative">
+                            <input type="text" [formControl]="radioInputControl" (keydown)="addSimpleEntry($event, radioInputControl, getArray('radiographies'))" placeholder="Ex: Thorax face, Abdomen sans préparation..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm"
+                            />
+                            <i class="bi bi-camera absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <button type="button" (click)="addEntryFromClick(radioInputControl, getArray('radiographies'))" [disabled]="!radioInputControl.value?.trim()" class="bg-blue-600 text-white p-3 rounded-lg hover:bg-blue-700 transition flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+                        title="Ajouter cette radiographie">
+                        <i class="bi bi-plus-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Liste des radiographies -->
+                <div *ngIf="getArray('radiographies').length > 0" class="mt-4">
+                    <div class="flex flex-wrap gap-2">
+                        <div *ngFor="let entry of getArray('radiographies').controls; let i = index" class="bg-blue-100 text-blue-800 px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2 group">
+                            <span class="flex-1 min-w-0">{{ entry.value }}</span>
+                            <button type="button" (click)="removeSimpleEntry(getArray('radiographies'), i)" class="text-blue-600 hover:text-blue-800 transition opacity-0 group-hover:opacity-100" [attr.aria-label]="'Supprimer ' + entry.value">
+                                <i class="bi bi-x text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🩻 Échographies -->
+        <div class="exam-card bg-gradient-to-br from-green-50 to-white p-6 rounded-2xl shadow-lg border border-green-100 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-green-100 p-3 rounded-xl">
+                    <i class="bi bi-soundwave text-green-600 text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">Échographies</h3>
+                    <p class="text-gray-600 text-xs">Échographies et Doppler</p>
+                </div>
+                <span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs font-semibold ml-auto">
+                    {{ getArray('echographies').length }}
+                </span>
+            </div>
+
+            <div formArrayName="echographies" class="space-y-4">
+                <!-- Champ d'ajout -->
+                <div class="flex items-end gap-3">
+                    <div class="flex-1 space-y-2">
+                        <label class="input-label flex items-center gap-2 text-sm">
+                            <i class="bi bi-plus-circle text-green-500"></i>
+                            Nouvelle échographie
+                        </label>
+                        <div class="relative">
+                            <input type="text" [formControl]="echoInputControl" (keydown)="addSimpleEntry($event, echoInputControl, getArray('echographies'))" placeholder="Ex: Échographie abdominale, Pelvienne..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm"
+                            />
+                            <i class="bi bi-soundwave absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <button type="button" (click)="addEntryFromClick(echoInputControl, getArray('echographies'))" [disabled]="!echoInputControl.value?.trim()" class="bg-green-600 text-white p-3 rounded-lg hover:bg-green-700 transition flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+                        title="Ajouter cette échographie">
+                        <i class="bi bi-plus-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Liste des échographies -->
+                <div *ngIf="getArray('echographies').length > 0" class="mt-4">
+                    <div class="flex flex-wrap gap-2">
+                        <div *ngFor="let entry of getArray('echographies').controls; let i = index" class="bg-green-100 text-green-800 px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2 group">
+                            <span class="flex-1 min-w-0">{{ entry.value }}</span>
+                            <button type="button" (click)="removeSimpleEntry(getArray('echographies'), i)" class="text-green-600 hover:text-green-800 transition opacity-0 group-hover:opacity-100" [attr.aria-label]="'Supprimer ' + entry.value">
+                                <i class="bi bi-x text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🧠 IRM -->
+        <div class="exam-card bg-gradient-to-br from-indigo-50 to-white p-6 rounded-2xl shadow-lg border border-indigo-100 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-indigo-100 p-3 rounded-xl">
+                    <i class="bi bi-magnet text-indigo-600 text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">IRM</h3>
+                    <p class="text-gray-600 text-xs">Imagerie par Résonance Magnétique</p>
+                </div>
+                <span class="bg-indigo-100 text-indigo-800 px-2 py-1 rounded-full text-xs font-semibold ml-auto">
+                    {{ getArray('irm').length }}
+                </span>
+            </div>
+
+            <div formArrayName="irm" class="space-y-4">
+                <!-- Champ d'ajout -->
+                <div class="flex items-end gap-3">
+                    <div class="flex-1 space-y-2">
+                        <label class="input-label flex items-center gap-2 text-sm">
+                            <i class="bi bi-plus-circle text-green-500"></i>
+                            Nouvelle IRM
+                        </label>
+                        <div class="relative">
+                            <input type="text" [formControl]="irmInputControl" (keydown)="addSimpleEntry($event, irmInputControl, getArray('irm'))" placeholder="Ex: IRM cérébrale, Rachis lombaire..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm"
+                            />
+                            <i class="bi bi-magnet absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <button type="button" (click)="addEntryFromClick(irmInputControl, getArray('irm'))" [disabled]="!irmInputControl.value?.trim()" class="bg-indigo-600 text-white p-3 rounded-lg hover:bg-indigo-700 transition flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+                        title="Ajouter cette IRM">
+                        <i class="bi bi-plus-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Liste des IRM -->
+                <div *ngIf="getArray('irm').length > 0" class="mt-4">
+                    <div class="flex flex-wrap gap-2">
+                        <div *ngFor="let entry of getArray('irm').controls; let i = index" class="bg-indigo-100 text-indigo-800 px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2 group">
+                            <span class="flex-1 min-w-0">{{ entry.value }}</span>
+                            <button type="button" (click)="removeSimpleEntry(getArray('irm'), i)" class="text-indigo-600 hover:text-indigo-800 transition opacity-0 group-hover:opacity-100" [attr.aria-label]="'Supprimer ' + entry.value">
+                                <i class="bi bi-x text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🖥 Scanners -->
+        <div class="exam-card bg-gradient-to-br from-orange-50 to-white p-6 rounded-2xl shadow-lg border border-orange-100 space-y-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-orange-100 p-3 rounded-xl">
+                    <i class="bi bi-cpu text-orange-600 text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">Scanners</h3>
+                    <p class="text-gray-600 text-xs">Tomodensitométrie (TDM)</p>
+                </div>
+                <span class="bg-orange-100 text-orange-800 px-2 py-1 rounded-full text-xs font-semibold ml-auto">
+                    {{ getArray('scanners').length }}
+                </span>
+            </div>
+
+            <div formArrayName="scanners" class="space-y-4">
+                <!-- Champ d'ajout -->
+                <div class="flex items-end gap-3">
+                    <div class="flex-1 space-y-2">
+                        <label class="input-label flex items-center gap-2 text-sm">
+                            <i class="bi bi-plus-circle text-green-500"></i>
+                            Nouveau scanner
+                        </label>
+                        <div class="relative">
+                            <input type="text" [formControl]="scannerInputControl" (keydown)="addSimpleEntry($event, scannerInputControl, getArray('scanners'))" placeholder="Ex: Scanner thoracique, Crânien..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm"
+                            />
+                            <i class="bi bi-cpu absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                        </div>
+                    </div>
+                    <button type="button" (click)="addEntryFromClick(scannerInputControl, getArray('scanners'))" [disabled]="!scannerInputControl.value?.trim()" class="bg-orange-600 text-white p-3 rounded-lg hover:bg-orange-700 transition flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+                        title="Ajouter ce scanner">
+                        <i class="bi bi-plus-lg"></i>
+                    </button>
+                </div>
+
+                <!-- Liste des scanners -->
+                <div *ngIf="getArray('scanners').length > 0" class="mt-4">
+                    <div class="flex flex-wrap gap-2">
+                        <div *ngFor="let entry of getArray('scanners').controls; let i = index" class="bg-orange-100 text-orange-800 px-3 py-2 rounded-lg text-sm font-medium flex items-center gap-2 group">
+                            <span class="flex-1 min-w-0">{{ entry.value }}</span>
+                            <button type="button" (click)="removeSimpleEntry(getArray('scanners'), i)" class="text-orange-600 hover:text-orange-800 transition opacity-0 group-hover:opacity-100" [attr.aria-label]="'Supprimer ' + entry.value">
+                                <i class="bi bi-x text-sm"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Actions globales -->
+    <div class="flex justify-between items-center pt-6 border-t border-gray-200">
+        <div class="text-sm text-gray-500 flex items-center gap-2">
+            <i class="bi bi-info-circle"></i> Examens complémentaires enregistrés automatiquement
+        </div>
+
+        <div class="flex gap-3">
+            <button type="button" (click)="clearAll()" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-xl shadow hover:bg-gray-300 transition flex items-center gap-2">
+                <i class="bi bi-arrow-clockwise"></i>
+                Tout réinitialiser
+            </button>
+
+            <button type="button" (click)="validateForm()" class="bg-green-600 text-white px-6 py-3 rounded-xl shadow hover:bg-green-700 transition flex items-center gap-2">
+                <i class="bi bi-check2-circle"></i>
+                Valider les examens
+            </button>
+        </div>
+    </div>
+</div>

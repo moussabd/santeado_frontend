@@ -1,0 +1,471 @@
+<div class="form-container bg-white p-8 rounded-2xl shadow-lg border border-gray-100 space-y-8">
+
+    <!-- En-tête principal -->
+    <div class="flex items-center gap-3 mb-2">
+        <div class="bg-purple-100 p-3 rounded-xl">
+            <i class="bi bi-file-medical text-purple-600 text-2xl"></i>
+        </div>
+        <div>
+            <h2 class="text-2xl font-bold text-gray-800">Correspondances Médicales</h2>
+            <p class="text-gray-600 text-sm">Comptes rendus d'hospitalisation et opératoires</p>
+        </div>
+    </div>
+
+    <!-- Navigation par étapes -->
+    <div class="flex justify-center mb-8">
+        <div class="bg-white rounded-xl p-4 shadow-md border border-gray-200">
+            <div class="flex items-center gap-6">
+                <!-- Étape CRH -->
+                <div class="flex items-center gap-3 cursor-pointer" (click)="currentStep = 'CRH'">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center transition-all" [class.bg-blue-600]="currentStep === 'CRH'" [class.bg-gray-200]="currentStep !== 'CRH'">
+                        <i class="bi" [class.bi-hospital]="currentStep === 'CRH'" [class.bi-hospital]="currentStep !== 'CRH'" [class.text-white]="currentStep === 'CRH'" [class.text-gray-500]="currentStep !== 'CRH'"></i>
+                    </div>
+                    <div>
+                        <div class="font-semibold" [class.text-blue-600]="currentStep === 'CRH'">CRH</div>
+                        <div class="text-sm text-gray-500">Hospitalisation</div>
+                    </div>
+                </div>
+
+                <!-- Séparateur -->
+                <div class="w-12 h-0.5 bg-gray-300"></div>
+
+                <!-- Étape CRO -->
+                <div class="flex items-center gap-3 cursor-pointer" (click)="currentStep = 'CRO'">
+                    <div class="w-10 h-10 rounded-full flex items-center justify-center transition-all" [class.bg-green-600]="currentStep === 'CRO'" [class.bg-gray-200]="currentStep !== 'CRO'">
+                        <i class="bi" [class.bi-scissors]="currentStep === 'CRO'" [class.bi-scissors]="currentStep !== 'CRO'" [class.text-white]="currentStep === 'CRO'" [class.text-gray-500]="currentStep !== 'CRO'"></i>
+                    </div>
+                    <div>
+                        <div class="font-semibold" [class.text-green-600]="currentStep === 'CRO'">CRO</div>
+                        <div class="text-sm text-gray-500">Opératoire</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- COMPTE RENDU HOSPITALISATION -->
+    <div *ngIf="currentStep === 'CRH'" [@fadeInOut] class="space-y-6">
+        <!-- Carte Dates d'Hospitalisation -->
+        <div class="antecedent-card group">
+            <div class="card-header">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <div class="icon-container bg-blue-100">
+                            <i class="bi bi-calendar-event text-blue-600 text-lg"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="card-title">Dates d'Hospitalisation</h3>
+                            <p class="card-description">Période de séjour du patient</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <!-- Date admission -->
+                <div class="space-y-2">
+                    <label class="input-label flex items-center gap-2">
+                        <i class="bi bi-signpost text-blue-500"></i>
+                        Date d'admission
+                    </label>
+                    <input type="date" class="form-control-custom" [formControl]="dateAdmission" [class.border-red-500]="dateAdmission.invalid && dateAdmission.touched" />
+                </div>
+
+                <!-- Date sortie -->
+                <div class="space-y-2">
+                    <label class="input-label flex items-center gap-2">
+                        <i class="bi bi-signpost-fill text-green-500"></i>
+                        Date de sortie
+                    </label>
+                    <input type="date" class="form-control-custom" [formControl]="dateSortie" [class.border-red-500]="dateSortie.invalid && dateSortie.touched" />
+                </div>
+            </div>
+        </div>
+
+        <!-- Carte Diagnostics -->
+        <div class="antecedent-card group">
+            <div class="card-header">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <div class="icon-container bg-indigo-100">
+                            <i class="bi bi-clipboard2-pulse text-indigo-600 text-lg"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="card-title">Diagnostics</h3>
+                            <p class="card-description">Diagnostics à l'admission et à la sortie</p>
+                        </div>
+                    </div>
+
+                    <div class="counter-badge">
+                        {{ (diagnosticAdmission.value?.length || 0) + (diagnosticSortie.value?.length || 0) }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Diagnostics Admission -->
+            <div class="space-y-4">
+                <div class="space-y-2">
+                    <label class="input-label flex items-center gap-2">
+                        <i class="bi bi-arrow-right-circle text-blue-500"></i>
+                        Diagnostics à l'admission
+                    </label>
+                    <div class="input-section">
+                        <div class="space-y-2 flex-1">
+                            <div class="relative">
+                                <input type="text" [formControl]="diagnosticAdmissionInput" placeholder="Ajouter un diagnostic..." class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                                />
+                                <i class="bi bi-prescription2 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            </div>
+                        </div>
+                        <button (click)="addDiagnosticAdmission(diagnosticAdmissionInput.value || '')" [disabled]="!diagnosticAdmissionInput.value?.trim()" class="add-button bg-blue-600 text-white p-3 rounded-xl shadow hover:bg-blue-700 transition flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="bi bi-plus-lg text-lg"></i>
+                        </button>
+                    </div>
+
+                    <!-- Chips diagnostics admission -->
+                    <div class="chips-section mt-3" *ngIf="(diagnosticAdmission.value?.length || 0) > 0">
+                        <div class="flex flex-wrap gap-2">
+                            <div *ngFor="let diag of diagnosticAdmission.value" class="custom-chip bg-blue-100 text-blue-800 px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-2 group/chip">
+                                <span class="chip-text">{{ diag }}</span>
+                                <button (click)="removeDiagnosticAdmission(diag)" class="chip-remove text-blue-600 hover:text-blue-800 transition opacity-0 group-hover/chip:opacity-100">
+                                    <i class="bi bi-x text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Diagnostics Sortie -->
+                <div class="space-y-2">
+                    <label class="input-label flex items-center gap-2">
+                        <i class="bi bi-check2-circle text-green-500"></i>
+                        Diagnostics à la sortie
+                    </label>
+                    <div class="input-section">
+                        <div class="space-y-2 flex-1">
+                            <div class="relative">
+                                <input type="text" [formControl]="diagnosticSortieInput" placeholder="Ajouter un diagnostic..." class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition" />
+                                <i class="bi bi-prescription2 absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                            </div>
+                        </div>
+                        <button (click)="addDiagnosticSortie(diagnosticSortieInput.value || '')" [disabled]="!diagnosticSortieInput.value?.trim()" class="add-button bg-green-600 text-white p-3 rounded-xl shadow hover:bg-green-700 transition flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="bi bi-plus-lg text-lg"></i>
+                        </button>
+                    </div>
+
+                    <!-- Chips diagnostics sortie -->
+                    <div class="chips-section mt-3" *ngIf="(diagnosticSortie.value?.length || 0) > 0">
+                        <div class="flex flex-wrap gap-2">
+                            <div *ngFor="let diag of diagnosticSortie.value" class="custom-chip bg-green-100 text-green-800 px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-2 group/chip">
+                                <span class="chip-text">{{ diag }}</span>
+                                <button (click)="removeDiagnosticSortie(diag)" class="chip-remove text-green-600 hover:text-green-800 transition opacity-0 group-hover/chip:opacity-100">
+                                    <i class="bi bi-x text-sm"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Carte Examens Effectués -->
+        <div class="antecedent-card group">
+            <div class="card-header">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <div class="icon-container bg-purple-100">
+                            <i class="bi bi-clipboard2-check text-purple-600 text-lg"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="card-title">Examens Effectués</h3>
+                            <p class="card-description">Synthèse des examens réalisés</p>
+                        </div>
+                    </div>
+
+                    <div class="counter-badge">
+                        {{ examensEffectues.value?.length || 0 }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Examens cliniques -->
+            <div class="space-y-4">
+                <div class="bg-blue-50 rounded-xl p-4 border border-blue-200">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="bg-blue-100 p-2 rounded-lg">
+                            <i class="bi bi-heart-pulse text-blue-600"></i>
+                        </div>
+                        <h4 class="font-semibold text-blue-800">Examens Cliniques</h4>
+                    </div>
+                    <div class="space-y-2">
+                        <div *ngIf="hasExamen('Poids')" class="flex items-center gap-3 p-2 bg-white rounded-lg">
+                            <i class="bi bi-speedometer2 text-blue-500"></i>
+                            <span class="text-sm font-medium">{{ getExamenByKeyword('Poids') }}</span>
+                        </div>
+                        <div *ngIf="hasExamen('Taille')" class="flex items-center gap-3 p-2 bg-white rounded-lg">
+                            <i class="bi bi-rulers text-blue-500"></i>
+                            <span class="text-sm font-medium">{{ getExamenByKeyword('Taille') }}</span>
+                        </div>
+                        <div *ngIf="hasExamen('Tension')" class="flex items-center gap-3 p-2 bg-white rounded-lg">
+                            <i class="bi bi-heart text-blue-500"></i>
+                            <span class="text-sm font-medium">{{ getExamenByKeyword('Tension') }}</span>
+                        </div>
+                        <div *ngIf="hasExamen('Température')" class="flex items-center gap-3 p-2 bg-white rounded-lg">
+                            <i class="bi bi-thermometer text-blue-500"></i>
+                            <span class="text-sm font-medium">{{ getExamenByKeyword('Température') }}</span>
+                        </div>
+                        <div *ngIf="hasExamen('Fréquence cardiaque')" class="flex items-center gap-3 p-2 bg-white rounded-lg">
+                            <i class="bi bi-heart-pulse text-blue-500"></i>
+                            <span class="text-sm font-medium">{{ getExamenByKeyword('Fréquence cardiaque') }}</span>
+                        </div>
+                        <div *ngIf="hasExamen('Saturation')" class="flex items-center gap-3 p-2 bg-white rounded-lg">
+                            <i class="bi bi-lungs text-blue-500"></i>
+                            <span class="text-sm font-medium">{{ getExamenByKeyword('Saturation') }}</span>
+                        </div>
+                        <div *ngIf="hasExamen('Observations')" class="flex items-center gap-3 p-2 bg-white rounded-lg">
+                            <i class="bi bi-journal-text text-blue-500"></i>
+                            <span class="text-sm font-medium">{{ getExamenByKeyword('Observations') }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Examens complémentaires -->
+                <div class="bg-purple-50 rounded-xl p-4 border border-purple-200">
+                    <div class="flex items-center gap-3 mb-3">
+                        <div class="bg-purple-100 p-2 rounded-lg">
+                            <i class="bi bi-biotech text-purple-600"></i>
+                        </div>
+                        <h4 class="font-semibold text-purple-800">Examens Complémentaires</h4>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <ng-container *ngFor="let examen of examensEffectues.value">
+                            <div *ngIf="!isExamenClinique(examen)" class="custom-chip bg-purple-100 text-purple-800 px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-2">
+                                <span class="chip-text">{{ examen }}</span>
+                            </div>
+                        </ng-container>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Carte Recommandations -->
+        <div class="antecedent-card group">
+            <div class="card-header">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <div class="icon-container bg-orange-100">
+                            <i class="bi bi-chat-dots text-orange-600 text-lg"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="card-title">Recommandations de Sortie</h3>
+                            <p class="card-description">Instructions pour le suivi post-hospitalisation</p>
+                        </div>
+                    </div>
+
+                    <div class="counter-badge" [class.warning]="isNearLimit('recommandations')" [class.error]="!canAddMore('recommandations')">
+                        {{ recommandationsSortie.value?.length || 0 }}
+                        <span>/10</span>
+                    </div>
+                </div>
+
+                <!-- Barre de progression -->
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" [style.width.%]="getProgressPercentage('recommandations')" [class.warning]="isNearLimit('recommandations')" [class.error]="!canAddMore('recommandations')"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <div class="space-y-2 flex-1">
+                    <label class="input-label flex items-center gap-2">
+                        <i class="bi bi-plus-circle text-orange-500"></i>
+                        Ajouter une recommandation
+                    </label>
+                    <div class="relative">
+                        <input type="text" [formControl]="recommandationInput" placeholder="Ex : Suivi cardiologique dans 1 mois..." [disabled]="!canAddMore('recommandations')" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-transparent transition"
+                            [class.border-red-500]="shouldShowError('recommandations')" [class.opacity-50]="!canAddMore('recommandations')" />
+                        <i class="bi bi-text-paragraph absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+
+                <button (click)="addRecommandation(recommandationInput.value || '')" [disabled]="!recommandationInput.value?.trim() || !canAddMore('recommandations')" class="add-button bg-orange-600 text-white p-3 rounded-xl shadow hover:bg-orange-700 transition flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="bi bi-plus-lg text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Chips recommandations -->
+            <div class="chips-section mt-4" *ngIf="(recommandationsSortie.value?.length || 0) > 0">
+                <div class="flex flex-wrap gap-2">
+                    <div *ngFor="let reco of recommandationsSortie.value" class="custom-chip bg-orange-100 text-orange-800 px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-2 group/chip">
+                        <span class="chip-text">{{ reco }}</span>
+                        <button (click)="removeRecommandation(reco)" class="chip-remove text-orange-600 hover:text-orange-800 transition opacity-0 group-hover/chip:opacity-100">
+                            <i class="bi bi-x text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions de la carte -->
+            <div class="card-actions mt-4 pt-4 border-t border-gray-200 flex justify-between items-center">
+                <button (click)="clearAllRecommandations()" class="text-xs text-gray-500 hover:text-red-600 transition flex items-center gap-1" *ngIf="(recommandationsSortie.value?.length || 0) > 0">
+                    <i class="bi bi-trash"></i>
+                    Tout supprimer
+                </button>
+
+                <div class="text-xs text-gray-400">
+                    {{ getRemainingItems('recommandations') }} restant(s)
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex justify-end">
+            <button (click)="goToCRO()" class="bg-blue-600 text-white px-6 py-3 rounded-xl shadow hover:bg-blue-700 transition flex items-center gap-2">
+                <i class="bi bi-arrow-right"></i>
+                Suivant : Compte Rendu Opératoire
+            </button>
+        </div>
+    </div>
+
+    <!-- COMPTE RENDU OPERATOIRE -->
+    <div *ngIf="currentStep === 'CRO'" [@fadeInOut] class="space-y-6">
+        <!-- Carte Intervention -->
+        <div class="antecedent-card group">
+            <div class="card-header">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <div class="icon-container bg-green-100">
+                            <i class="bi bi-scissors text-green-600 text-lg"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="card-title">Intervention Chirurgicale</h3>
+                            <p class="card-description">Détails de l'acte opératoire</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <!-- Nom de l'intervention -->
+                <div class="space-y-2">
+                    <label class="input-label flex items-center gap-2">
+                        <i class="bi bi-tag text-green-500"></i>
+                        Nom de l'intervention
+                    </label>
+                    <input type="text" class="form-control-custom" [formControl]="nomIntervention" placeholder="Ex : Appendicectomie laparoscopique..." [class.border-red-500]="nomIntervention.invalid && nomIntervention.touched" />
+                </div>
+
+                <!-- Indication opératoire -->
+                <div class="space-y-2">
+                    <label class="input-label flex items-center gap-2">
+                        <i class="bi bi-clipboard-plus text-green-500"></i>
+                        Indication opératoire
+                    </label>
+                    <textarea class="form-control-custom" [formControl]="indicationOperatoire" rows="3" placeholder="Raison médicale justifiant l'intervention..." [class.border-red-500]="indicationOperatoire.invalid && indicationOperatoire.touched"></textarea>
+                </div>
+
+                <!-- Description de l'acte -->
+                <div class="space-y-2">
+                    <label class="input-label flex items-center gap-2">
+                        <i class="bi bi-journal-text text-green-500"></i>
+                        Description de l'acte
+                    </label>
+                    <textarea class="form-control-custom" [formControl]="descriptionActe" rows="4" placeholder="Décrire le déroulement de l'intervention..." [class.border-red-500]="descriptionActe.invalid && descriptionActe.touched"></textarea>
+                </div>
+
+                <!-- Conclusion -->
+                <div class="space-y-2">
+                    <label class="input-label flex items-center gap-2">
+                        <i class="bi bi-check-circle text-green-500"></i>
+                        Conclusion
+                    </label>
+                    <textarea class="form-control-custom" [formControl]="conclusion" rows="2" placeholder="Bilan post-opératoire..." [class.border-red-500]="conclusion.invalid && conclusion.touched"></textarea>
+                </div>
+            </div>
+        </div>
+
+        <!-- Carte Complications -->
+        <div class="antecedent-card group">
+            <div class="card-header">
+                <div class="flex items-start justify-between mb-4">
+                    <div class="flex items-center gap-3 flex-1 min-w-0">
+                        <div class="icon-container bg-red-100">
+                            <i class="bi bi-exclamation-triangle text-red-600 text-lg"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <h3 class="card-title">Complications</h3>
+                            <p class="card-description">Incidents et complications per-opératoires</p>
+                        </div>
+                    </div>
+
+                    <div class="counter-badge" [class.warning]="isNearLimit('complications')" [class.error]="!canAddMore('complications')">
+                        {{ complications.value?.length || 0 }}
+                        <span>/10</span>
+                    </div>
+                </div>
+
+                <!-- Barre de progression -->
+                <div class="progress-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" [style.width.%]="getProgressPercentage('complications')" [class.warning]="isNearLimit('complications')" [class.error]="!canAddMore('complications')"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="input-section">
+                <div class="space-y-2 flex-1">
+                    <label class="input-label flex items-center gap-2">
+                        <i class="bi bi-plus-circle text-red-500"></i>
+                        Ajouter une complication
+                    </label>
+                    <div class="relative">
+                        <input type="text" [formControl]="complicationsInput" placeholder="Ex : Saignement per-opératoire..." [disabled]="!canAddMore('complications')" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-red-500 focus:border-transparent transition"
+                            [class.border-red-500]="shouldShowError('complications')" [class.opacity-50]="!canAddMore('complications')" />
+                        <i class="bi bi-text-paragraph absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+                    </div>
+                </div>
+
+                <button (click)="addComplication(complicationsInput.value || '')" [disabled]="!complicationsInput.value?.trim() || !canAddMore('complications')" class="add-button bg-red-600 text-white p-3 rounded-xl shadow hover:bg-red-700 transition flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed">
+                    <i class="bi bi-plus-lg text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Chips complications -->
+            <div class="chips-section mt-4" *ngIf="(complications.value?.length || 0) > 0">
+                <div class="flex flex-wrap gap-2">
+                    <div *ngFor="let comp of complications.value" class="custom-chip bg-red-100 text-red-800 px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-2 group/chip">
+                        <span class="chip-text">{{ comp }}</span>
+                        <button (click)="removeComplication(comp)" class="chip-remove text-red-600 hover:text-red-800 transition opacity-0 group-hover/chip:opacity-100">
+                            <i class="bi bi-x text-sm"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Actions de la carte -->
+            <div class="card-actions mt-4 pt-4 border-t border-gray-200 flex justify-between items-center">
+                <button (click)="clearAllComplications()" class="text-xs text-gray-500 hover:text-red-600 transition flex items-center gap-1" *ngIf="(complications.value?.length || 0) > 0">
+                    <i class="bi bi-trash"></i>
+                    Tout supprimer
+                </button>
+
+                <div class="text-xs text-gray-400">
+                    {{ getRemainingItems('complications') }} restant(s)
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="flex justify-between">
+            <button (click)="goBackToCRH()" class="bg-gray-600 text-white px-6 py-3 rounded-xl shadow hover:bg-gray-700 transition flex items-center gap-2">
+                <i class="bi bi-arrow-left"></i>
+                Retour : CRH
+            </button>
+            <button (click)="submitCRO()" class="bg-green-600 text-white px-6 py-3 rounded-xl shadow hover:bg-green-700 transition flex items-center gap-2">
+                <i class="bi bi-check2-circle"></i>
+                Enregistrer CRO
+            </button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,133 @@
+/* Réutilisation du style Register */
+
+
+/* Container principal */
+
+.main-container {
+    background: #f8fafc;
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+
+/* Glass effect card */
+
+.glass-card {
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(18px);
+    border-radius: 1.2rem;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+    animation: fadeIn 0.8s ease-out;
+    width: 100%;
+    max-width: 480px;
+}
+
+
+/* Title */
+
+.form-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #1e293b;
+    font-size: 1.6rem;
+    font-weight: bold;
+}
+
+
+/* Inputs */
+
+.input-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.input-label {
+    font-weight: 600;
+    color: #334155;
+    font-size: 0.95rem;
+}
+
+.input-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    border: 2px solid #e2e8f0;
+    border-radius: 12px;
+    background: #fff;
+    transition: all 0.3s ease;
+}
+
+.input-wrapper:focus-within {
+    border-color: rgba(16, 185, 129, 0.3);
+    box-shadow: 0 0 12px rgba(16, 185, 129, 0.3);
+    transform: scale(1.02);
+}
+
+.input-wrapper i {
+    font-size: 1.2rem;
+    color: #64748b;
+}
+
+input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 1rem;
+    background: transparent;
+}
+
+
+/* Bouton */
+
+.btn-primary {
+    background: linear-gradient(90deg, #10b981, #34d399);
+    color: #fff;
+    padding: 14px;
+    font-weight: 600;
+    font-size: 1.1rem;
+    border-radius: 12px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(90deg, #059669, #10b981);
+    transform: scale(1.03);
+    box-shadow: 0 6px 18px rgba(16, 185, 129, 0.4);
+}
+
+
+/* Checkbox */
+
+.form-check-input {
+    accent-color: rgba(16, 185, 129, 0.3);
+    ;
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+}
+
+
+/* Animations */
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

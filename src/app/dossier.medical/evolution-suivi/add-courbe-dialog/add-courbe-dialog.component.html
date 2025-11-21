@@ -1,0 +1,147 @@
+<div class="modal-content">
+    <!-- En-tête de la modal -->
+    <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title">
+            <i class="bi bi-graph-up me-2"></i> Nouvelle Courbe Clinique
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="cancel()"></button>
+    </div>
+
+    <!-- Contenu du formulaire -->
+    <form [formGroup]="form" (ngSubmit)="save()">
+        <div class="modal-body">
+            <!-- Carte Type de Courbe -->
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-primary text-white p-2 rounded-circle me-3">
+                            <i class="bi bi-graph-up"></i>
+                        </div>
+                        <div>
+                            <h6 class="mb-1 fw-semibold">Type de Courbe Clinique</h6>
+                            <p class="text-muted mb-0">Définissez le type de mesure à suivre</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            <i class="bi bi-tag me-1 text-primary"></i>
+                            Type de mesure <span class="text-danger">*</span>
+                        </label>
+                        <input type="text" class="form-control" formControlName="type" placeholder="Ex : Température, Tension artérielle, Fréquence cardiaque..." [class.is-invalid]="form.get('type')?.invalid && form.get('type')?.touched" required />
+                        <div class="invalid-feedback" *ngIf="form.get('type')?.hasError('required')">
+                            Le type de mesure est obligatoire
+                        </div>
+                        <div class="form-text">
+                            Spécifiez le paramètre clinique que vous souhaitez suivre
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Carte des Mesures -->
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center justify-content-between mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="bg-info text-white p-2 rounded-circle me-3">
+                                <i class="bi bi-clipboard-data"></i>
+                            </div>
+                            <div>
+                                <h6 class="mb-1 fw-semibold">Mesures</h6>
+                                <p class="text-muted mb-0">Ajoutez les valeurs mesurées dans le temps</p>
+                            </div>
+                        </div>
+                        <span class="badge bg-primary">{{ mesures.length }} mesure(s)</span>
+                    </div>
+
+                    <!-- Liste des mesures -->
+                    <div formArrayName="mesures" class="space-y-3">
+                        <div *ngFor="let mesure of mesures.controls; let i = index" [formGroupName]="i" class="measure-item bg-light rounded p-3 position-relative">
+
+                            <div class="row g-3 align-items-end">
+                                <!-- Date -->
+                                <div class="col-md-5">
+                                    <label class="form-label fw-semibold small">
+                                        <i class="bi bi-calendar me-1 text-primary"></i>
+                                        Date <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="date" class="form-control" formControlName="date" [class.is-invalid]="mesure.get('date')?.invalid && mesure.get('date')?.touched" required />
+                                    <div class="invalid-feedback" *ngIf="mesure.get('date')?.hasError('required')">
+                                        La date est obligatoire
+                                    </div>
+                                </div>
+
+                                <!-- Valeur -->
+                                <div class="col-md-5">
+                                    <label class="form-label fw-semibold small">
+                                        <i class="bi bi-speedometer2 me-1 text-primary"></i>
+                                        Valeur <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="number" class="form-control" formControlName="valeur" placeholder="Ex : 37.5, 120, 80..." step="0.1" [class.is-invalid]="mesure.get('valeur')?.invalid && mesure.get('valeur')?.touched" required />
+                                    <div class="invalid-feedback" *ngIf="mesure.get('valeur')?.hasError('required')">
+                                        La valeur est obligatoire
+                                    </div>
+                                </div>
+
+                                <!-- Bouton supprimer -->
+                                <div class="col-md-2">
+                                    <button type="button" class="btn btn-outline-danger w-100" (click)="removeMesure(i)" [disabled]="mesures.length === 1" title="Supprimer cette mesure">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Indicateur de numéro -->
+                            <div class="position-absolute top-0 start-0 translate-middle">
+                                <span class="badge bg-secondary rounded-circle">{{ i + 1 }}</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bouton Ajouter une mesure -->
+                    <div class="mt-4">
+                        <button type="button" class="btn btn-outline-primary w-100" (click)="addMesure()">
+                            <i class="bi bi-plus-circle me-2"></i>
+                            Ajouter une mesure
+                        </button>
+                    </div>
+
+                    <!-- Informations supplémentaires -->
+                    <div class="alert alert-info mt-3">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-info-circle me-2"></i>
+                            <div>
+                                <small class="fw-semibold">Conseil :</small>
+                                <small class="d-block">Ajoutez au moins 3 mesures pour une courbe significative. Les dates doivent être dans l'ordre chronologique.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Résumé de validation -->
+            <div class="alert alert-warning mt-3" *ngIf="mesures.length < 3">
+                <div class="d-flex align-items-center">
+                    <i class="bi bi-exclamation-triangle me-2"></i>
+                    <div>
+                        <small class="fw-semibold">Attention :</small>
+                        <small class="d-block">Pour une courbe clinique significative, il est recommandé d'ajouter au moins 3 mesures.</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pied de page -->
+        <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" (click)="cancel()">
+                <i class="bi bi-x-circle me-1"></i>
+                Annuler
+            </button>
+            <button type="submit" class="btn btn-primary" [disabled]="form.invalid">
+                <i class="bi bi-check-circle me-1"></i>
+                Créer la courbe
+            </button>
+        </div>
+    </form>
+</div>

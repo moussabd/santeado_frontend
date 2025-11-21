@@ -1,0 +1,1102 @@
+/* ========== VARIABLES CSS ÉTENDUES ========== */
+
+:root {
+    --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    --success-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    --warning-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+    --error-gradient: linear-gradient(135deg, #ff6b6b 0%, #ffa8a8 100%);
+    --glass-bg: rgba(255, 255, 255, 0.92);
+    --glass-border: rgba(255, 255, 255, 0.2);
+    --shadow-elevated: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    --shadow-hover: 0 32px 64px -12px rgba(0, 0, 0, 0.3);
+    /* Nouvelles variables pour les boutons */
+    --button-border-radius: 16px;
+    --button-padding: 1rem 2rem;
+    --button-transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    --button-glow: 0 8px 25px;
+}
+
+
+/* ========== BARRE DE NAVIGATION RAPIDE ========== */
+
+.stepper-navigation-bar {
+    background: var(--glass-bg);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 2rem;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border: 1px solid var(--glass-border);
+}
+
+.nav-buttons-container {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.nav-step-button {
+    position: relative;
+    width: 60px;
+    height: 60px;
+    border: none;
+    border-radius: 16px;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    color: #64748b;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--button-transition);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+.nav-step-button:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.15);
+    color: #667eea;
+}
+
+.nav-step-button.active {
+    background: var(--primary-gradient);
+    color: white;
+    transform: scale(1.05) translateY(-2px);
+    box-shadow: 0 12px 28px rgba(102, 126, 234, 0.4);
+}
+
+.nav-step-button.completed {
+    background: var(--success-gradient);
+    color: white;
+}
+
+.nav-step-icon {
+    font-size: 1.25rem;
+    margin-bottom: 0.25rem;
+}
+
+.nav-step-label {
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+
+/* ========== CONTENEUR DES ACTIONS ========== */
+
+.stepper-actions-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 2rem 0 1rem;
+    margin-top: 2rem;
+    border-top: 1px solid rgba(226, 232, 240, 0.6);
+}
+
+.actions-left,
+.actions-right {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+}
+
+
+/* ========== BOUTONS DE NAVIGATION PRINCIPAUX ========== */
+
+.nav-button {
+    position: relative;
+    border-radius: var(--button-border-radius);
+    padding: var(--button-padding);
+    font-weight: 600;
+    font-size: 0.95rem;
+    letter-spacing: -0.01em;
+    transition: var(--button-transition);
+    overflow: hidden;
+    border: none;
+    min-width: 140px;
+    height: 56px;
+}
+
+.button-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    position: relative;
+    z-index: 2;
+}
+
+.button-icon {
+    font-size: 1.1rem;
+    transition: transform 0.3s ease;
+}
+
+.button-text {
+    font-weight: 600;
+}
+
+.button-background {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    transition: left 0.6s ease;
+    z-index: 1;
+}
+
+.nav-button:hover .button-background {
+    left: 100%;
+}
+
+
+/* Bouton Précédent */
+
+.prev-button {
+    background: transparent;
+    border: 2px solid #cbd5e1;
+    color: #64748b;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+.prev-button:not(:disabled):hover {
+    border-color: #667eea;
+    color: #667eea;
+    background: rgba(102, 126, 234, 0.05);
+    transform: translateX(-4px);
+    box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+}
+
+.prev-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+
+/* Bouton Sauvegarder */
+
+.save-button {
+    background: transparent;
+    border: 2px solid #10b981;
+    color: #10b981;
+    box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+}
+
+.save-button:not(:disabled):hover {
+    background: rgba(16, 185, 129, 0.05);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(16, 185, 129, 0.2);
+}
+
+.save-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.save-button:not(:disabled):hover .button-icon {
+    transform: translateY(-1px);
+}
+
+
+/* Bouton Suivant */
+
+.next-button {
+    background: var(--primary-gradient);
+    color: white;
+    box-shadow: var(--button-glow) rgba(102, 126, 234, 0.3);
+    min-width: 160px;
+}
+
+.next-button:not(:disabled):hover {
+    transform: translateY(-3px) scale(1.02);
+    box-shadow: var(--button-glow) rgba(102, 126, 234, 0.5);
+}
+
+.next-button:not(:disabled):hover .button-icon {
+    transform: translateX(3px);
+}
+
+.next-button:disabled {
+    background: linear-gradient(135deg, #cbd5e1 0%, #94a3b8 100%);
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+
+/* Bouton Finaliser (variante du Suivant) */
+
+.finish-button {
+    background: var(--success-gradient);
+    box-shadow: var(--button-glow) rgba(16, 185, 129, 0.4);
+}
+
+.finish-button:not(:disabled):hover {
+    box-shadow: var(--button-glow) rgba(16, 185, 129, 0.6);
+}
+
+.finish-button:not(:disabled):hover .button-icon {
+    transform: scale(1.2);
+}
+
+
+/* ========== BOUTON RÉINITIALISER ========== */
+
+.reset-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: rgba(248, 250, 252, 0.8);
+    border-radius: 16px;
+    border: 1px solid rgba(226, 232, 240, 0.6);
+}
+
+.reset-button {
+    position: relative;
+    border-radius: var(--button-border-radius);
+    padding: 0.875rem 1.5rem;
+    border: 2px solid #ef4444;
+    color: #ef4444;
+    background: transparent;
+    font-weight: 600;
+    transition: var(--button-transition);
+    overflow: hidden;
+    min-width: 200px;
+}
+
+.reset-button:hover {
+    background: rgba(239, 68, 68, 0.05);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px rgba(239, 68, 68, 0.15);
+}
+
+.reset-button:hover .button-icon {
+    animation: spin 0.6s ease;
+}
+
+.confirmation-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--error-gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--button-border-radius);
+    animation: slideInUp 0.3s ease;
+}
+
+.confirmation-text {
+    color: white;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+
+/* ========== PROGRESSION GLOBALE ========== */
+
+.global-progress {
+    flex: 1;
+    max-width: 300px;
+    margin-left: 2rem;
+}
+
+.progress-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.progress-text {
+    font-size: 0.875rem;
+    color: #64748b;
+    font-weight: 500;
+}
+
+.progress-percentage {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #059669;
+}
+
+.progress-bar-global {
+    height: 6px;
+    background: rgba(226, 232, 240, 0.6);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.progress-fill-global {
+    height: 100%;
+    background: linear-gradient(90deg, #10b981, #34d399);
+    border-radius: 3px;
+    transition: width 0.6s ease;
+    position: relative;
+}
+
+.progress-fill-global::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+    animation: shimmer 2s infinite;
+}
+
+
+/* ========== ANIMATIONS AVANCÉES ========== */
+
+@keyframes spin {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes pulse-glow {
+    0%,
+    100% {
+        box-shadow: var(--button-glow) rgba(102, 126, 234, 0.3);
+    }
+    50% {
+        box-shadow: var(--button-glow) rgba(102, 126, 234, 0.6);
+    }
+}
+
+@keyframes save-pulse {
+    0%,
+    100% {
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.1);
+    }
+    50% {
+        box-shadow: 0 4px 20px rgba(16, 185, 129, 0.3);
+    }
+}
+
+@keyframes progress-pulse {
+    0%,
+    100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.7;
+    }
+}
+
+
+/* Classes d'animation */
+
+.pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+}
+
+.save-pulse {
+    animation: save-pulse 2s ease-in-out infinite;
+}
+
+
+/* Anneau de progression pour sauvegarde */
+
+.progress-ring {
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    border: 2px solid transparent;
+    border-top: 2px solid #10b981;
+    border-radius: var(--button-border-radius);
+    animation: spin 1s linear infinite;
+}
+
+
+/* ========== RESPONSIVE DESIGN ========== */
+
+@media (max-width: 768px) {
+    .stepper-actions-container {
+        flex-direction: column;
+        gap: 1rem;
+    }
+    .actions-left,
+    .actions-right {
+        width: 100%;
+        justify-content: space-between;
+    }
+    .nav-button {
+        min-width: 120px;
+        padding: 0.75rem 1.25rem;
+        height: 48px;
+    }
+    .reset-section {
+        flex-direction: column;
+        gap: 1rem;
+        text-align: center;
+    }
+    .global-progress {
+        margin-left: 0;
+        max-width: 100%;
+        width: 100%;
+    }
+    .nav-buttons-container {
+        gap: 0.5rem;
+    }
+    .nav-step-button {
+        width: 50px;
+        height: 50px;
+    }
+}
+
+@media (max-width: 480px) {
+    .actions-left,
+    .actions-right {
+        flex-direction: column;
+        width: 100%;
+    }
+    .nav-button {
+        width: 100%;
+        min-width: auto;
+    }
+}
+
+
+/* ========== ACCESSIBILITÉ ========== */
+
+@media (prefers-reduced-motion: reduce) {
+    .nav-button,
+    .reset-button,
+    .nav-step-button {
+        transition: none;
+    }
+    .pulse-glow,
+    .save-pulse {
+        animation: none;
+    }
+    .button-icon {
+        transition: none;
+    }
+}
+
+
+/* High contrast support */
+
+@media (prefers-contrast: high) {
+    .nav-button,
+    .reset-button {
+        border-width: 3px;
+    }
+    .progress-bar-global {
+        border: 1px solid #000;
+    }
+}
+
+
+/* Focus states pour l'accessibilité */
+
+.nav-button:focus-visible,
+.reset-button:focus-visible {
+    outline: 3px solid #3b82f6;
+    outline-offset: 2px;
+}
+
+.step-status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+    padding: 0.5rem 0.75rem;
+    background: rgba(248, 250, 252, 0.8);
+    border-radius: 12px;
+    border: 1px solid rgba(226, 232, 240, 0.6);
+}
+
+.status-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #94a3b8;
+    transition: all 0.3s ease;
+}
+
+.status-dot.valid {
+    background: #10b981;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+    animation: pulse 2s infinite;
+}
+
+.status-dot.invalid {
+    background: #ef4444;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+}
+
+.status-dot.pending {
+    background: #f59e0b;
+    animation: pulse 1.5s infinite;
+}
+
+.status-dot.pristine {
+    background: #cbd5e1;
+}
+
+.status-text {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+
+/* ========== CONTENEUR PRINCIPAL ========== */
+
+.step-header-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    border: 2px solid transparent;
+    transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+    overflow: hidden;
+}
+
+.step-header-container::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.8) 50%, transparent 100%);
+}
+
+.step-header-container:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.12);
+    border-color: rgba(102, 126, 234, 0.3);
+}
+
+
+/* ========== ÉTATS DES ÉTAPES ========== */
+
+.step-header-container.active {
+    border-color: #667eea;
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+    box-shadow: 0 8px 32px rgba(102, 126, 234, 0.15);
+    transform: translateY(-2px) scale(1.02);
+}
+
+.step-header-container.completed {
+    border-color: #10b981;
+    background: linear-gradient(135deg, rgba(16, 185, 129, 0.05) 0%, rgba(52, 211, 153, 0.05) 100%);
+}
+
+.step-header-container.valid {
+    border-left: 4px solid #10b981;
+}
+
+.step-header-container.invalid {
+    border-left: 4px solid #ef4444;
+    animation: shake 0.5s ease-in-out;
+}
+
+
+/* ========== CERCLE DE PROGRESSION ========== */
+
+.step-progress-ring {
+    position: relative;
+    width: 4rem;
+    height: 4rem;
+    flex-shrink: 0;
+}
+
+.progress-circle {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: conic-gradient( #10b981 0% 0%, #e2e8f0 0% 100%);
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.progress-mask {
+    position: absolute;
+    top: 0.25rem;
+    left: 0.25rem;
+    right: 0.25rem;
+    bottom: 0.25rem;
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+    border-radius: 50%;
+    transition: transform 1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.step-header-container.active .progress-circle {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.step-header-container.completed .progress-circle {
+    background: linear-gradient(135deg, #10b981 0%, #34d399 100%);
+}
+
+.step-header-container.invalid .progress-circle {
+    background: linear-gradient(135deg, #ef4444 0%, #f87171 100%);
+}
+
+
+/* ========== ICÔNE PRINCIPALE ========== */
+
+.step-icon-container {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 2.5rem;
+    height: 2.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.step-main-icon {
+    font-size: 1.5rem;
+    color: #64748b;
+    transition: all 0.3s ease;
+    z-index: 2;
+}
+
+.step-header-container.active .step-main-icon {
+    color: white;
+    animation: bounce 2s infinite;
+}
+
+.step-header-container.completed .step-main-icon {
+    color: white;
+}
+
+.step-header-container:hover .step-main-icon {
+    transform: scale(1.1);
+}
+
+
+/* ========== BADGE DE STATUT ========== */
+
+.status-badge {
+    position: absolute;
+    top: -0.25rem;
+    right: -0.25rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    border: 2px solid #f8fafc;
+    font-size: 0.75rem;
+}
+
+.status-badge i {
+    color: #10b981;
+}
+
+.step-header-container.invalid .status-badge i {
+    color: #ef4444;
+}
+
+
+/* ========== CONTENU TEXTUEL ========== */
+
+.step-content {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex: 1;
+}
+
+.step-number-indicator {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 3rem;
+}
+
+.step-number {
+    font-size: 1.5rem;
+    font-weight: 800;
+    color: #1e293b;
+    line-height: 1;
+}
+
+.step-header-container.active .step-number {
+    color: #667eea;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.step-total {
+    font-size: 0.75rem;
+    color: #94a3b8;
+    font-weight: 600;
+}
+
+.step-text-content {
+    flex: 1;
+    min-width: 0;
+}
+
+.step-title {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #1e293b;
+    margin: 0 0 0.25rem 0;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.step-header-container.active .step-title {
+    color: #667eea;
+}
+
+.step-required-asterisk {
+    color: #ef4444;
+    font-weight: 700;
+    margin-left: 0.125rem;
+}
+
+.step-subtitle {
+    font-size: 0.875rem;
+    color: #64748b;
+    margin: 0 0 0.75rem 0;
+    line-height: 1.4;
+    opacity: 0.9;
+}
+
+
+/* ========== INDICATEUR DE PROGRESSION ========== */
+
+.step-completion-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.completion-bar {
+    flex: 1;
+    height: 4px;
+    background: rgba(226, 232, 240, 0.6);
+    border-radius: 2px;
+    overflow: hidden;
+    max-width: 120px;
+}
+
+.completion-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #10b981, #34d399);
+    border-radius: 2px;
+    transition: width 0.6s ease;
+    position: relative;
+}
+
+.completion-fill::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.6), transparent);
+    animation: shimmer 2s infinite;
+}
+
+.completion-text {
+    font-size: 0.75rem;
+    color: #64748b;
+    font-weight: 600;
+    min-width: 5rem;
+}
+
+
+/* ========== INDICATEUR DE STATUT ========== */
+
+.step-status-indicator {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-left: auto;
+    padding: 0.5rem 0.75rem;
+    background: rgba(248, 250, 252, 0.8);
+    border-radius: 12px;
+    border: 1px solid rgba(226, 232, 240, 0.6);
+}
+
+.status-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #94a3b8;
+    transition: all 0.3s ease;
+}
+
+.status-dot.valid {
+    background: #10b981;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+    animation: pulse 2s infinite;
+}
+
+.status-dot.invalid {
+    background: #ef4444;
+    box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.2);
+}
+
+.status-dot.pending {
+    background: #f59e0b;
+    animation: pulse 1.5s infinite;
+}
+
+.status-dot.pristine {
+    background: #cbd5e1;
+}
+
+.status-text {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.step-header-container.valid .status-text {
+    color: #10b981;
+}
+
+.step-header-container.invalid .status-text {
+    color: #ef4444;
+}
+
+
+/* ========== EFFETS VISUELS ========== */
+
+.step-halo-effect {
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    right: -50%;
+    bottom: -50%;
+    background: radial-gradient( circle at center, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+    opacity: 0;
+    animation: halo-pulse 3s ease-in-out infinite;
+    pointer-events: none;
+}
+
+.step-header-container.active .step-halo-effect {
+    opacity: 1;
+}
+
+.step-focus-indicator {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border-radius: 20px;
+    border: 2px solid transparent;
+    pointer-events: none;
+    opacity: 0;
+    transition: all 0.3s ease;
+}
+
+.step-header-container:focus-within .step-focus-indicator {
+    border-color: #3b82f6;
+    opacity: 1;
+}
+
+
+/* ========== ANIMATIONS ========== */
+
+@keyframes bounce {
+    0%,
+    20%,
+    50%,
+    80%,
+    100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-5px);
+    }
+    60% {
+        transform: translateY(-3px);
+    }
+}
+
+@keyframes pulse {
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+    50% {
+        opacity: 0.7;
+        transform: scale(1.1);
+    }
+}
+
+@keyframes halo-pulse {
+    0%,
+    100% {
+        transform: scale(1);
+        opacity: 0.5;
+    }
+    50% {
+        transform: scale(1.05);
+        opacity: 0.8;
+    }
+}
+
+@keyframes shake {
+    0%,
+    100% {
+        transform: translateX(0);
+    }
+    25% {
+        transform: translateX(-5px);
+    }
+    75% {
+        transform: translateX(5px);
+    }
+}
+
+@keyframes shimmer {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+
+/* ========== RESPONSIVE DESIGN ========== */
+
+@media (max-width: 1024px) {
+    .step-content {
+        gap: 1rem;
+    }
+    .step-status-indicator {
+        display: none;
+    }
+}
+
+@media (max-width: 768px) {
+    .step-header-container {
+        padding: 0.75rem 1rem;
+        min-height: 4rem;
+    }
+    .step-progress-ring {
+        width: 3rem;
+        height: 3rem;
+    }
+    .step-icon-container {
+        width: 2rem;
+        height: 2rem;
+    }
+    .step-main-icon {
+        font-size: 1.25rem;
+    }
+    .step-content {
+        gap: 0.75rem;
+    }
+    .step-number-indicator {
+        min-width: 2.5rem;
+    }
+    .step-number {
+        font-size: 1.25rem;
+    }
+    .step-title {
+        font-size: 1rem;
+    }
+    .step-subtitle {
+        font-size: 0.8rem;
+        margin-bottom: 0.5rem;
+    }
+    .step-completion-indicator {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .step-header-container {
+        flex-direction: column;
+        text-align: center;
+        gap: 0.75rem;
+        padding: 1rem;
+    }
+    .step-content {
+        flex-direction: column;
+        gap: 0.5rem;
+        width: 100%;
+    }
+    .step-text-content {
+        text-align: center;
+    }
+    .step-number-indicator {
+        order: -1;
+    }
+}
+
+
+/* ========== ACCESSIBILITÉ ========== */
+
+@media (prefers-reduced-motion: reduce) {
+    .step-header-container,
+    .progress-mask,
+    .step-main-icon,
+    .completion-fill {
+        transition: none;
+        animation: none;
+    }
+}
+
+
+/* High contrast support */
+
+@media (prefers-contrast: high) {
+    .step-header-container {
+        border-width: 3px;
+    }
+    .progress-circle {
+        border: 2px solid currentColor;
+    }
+    .status-dot {
+        border: 1px solid currentColor;
+    }
+}
+
+
+/* Focus states améliorés */
+
+.step-header-container:focus-visible {
+    outline: 3px solid #3b82f6;
+    outline-offset: 2px;
+}

@@ -1,0 +1,215 @@
+<aside class="sidebar" [class.sidebar-collapsed]="isCollapsed">
+    <!-- Header du profil -->
+    <div class="border-b px-6 py-6 flex flex-col items-center text-center bg-gradient-to-r from-teal-600 to-teal-500 text-white">
+        <div class="profile-section" *ngIf="!isCollapsed">
+            <div class="profile-image-container">
+                <img [src]="user?.photoUrl || 'assets/images/faces/face1.jpg'" alt="Profile" class="profile-image" (error)="handleImageError($event)">
+                <div class="online-indicator" [class.online]="user?.isOnline"></div>
+            </div>
+
+            <div class="profile-info">
+                <h3 class="profile-name">{{ user?.prenom }} {{ user?.nom }}</h3>
+                <p class="profile-email">{{ user?.email }}</p>
+                <span class="profile-role">{{ user?.role }}</span>
+            </div>
+
+            <!-- Actions rapides -->
+            <div class="profile-actions">
+                <button (click)="editProfile()" class="profile-btn edit-btn" title="Modifier le profil">
+                    <i class="mdi mdi-account-edit"></i>
+                    <span>Modifier</span>
+                </button>
+                <button (click)="toggleSidebar()" class="profile-btn collapse-btn" [title]="isCollapsed ? 'Développer' : 'Réduire'">
+                    <i class="mdi" 
+                       [class.mdi-arrow-expand]="isCollapsed" 
+                       [class.mdi-arrow-collapse]="!isCollapsed"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Version réduite -->
+        <div class="profile-collapsed" *ngIf="isCollapsed">
+            <div class="profile-image-container">
+                <img [src]="user?.photoUrl || 'assets/images/faces/face1.jpg'" alt="Profile" class="profile-image" (error)="handleImageError($event)">
+                <div class="online-indicator" [class.online]="user?.isOnline"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contenu principal -->
+    <div class="sidebar-content" [class.hidden]="isCollapsed">
+        <!-- Recherche -->
+        <div class="search-section">
+            <div class="search-wrapper">
+                <i class="mdi mdi-magnify search-icon"></i>
+                <input type="text" placeholder="Rechercher..." [(ngModel)]="searchTerm" (input)="onSearch()" class="search-input">
+                <button *ngIf="searchTerm" (click)="clearSearch()" class="clear-search-btn">
+                    <i class="mdi mdi-close"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Statistiques rapides -->
+        <div class="stats-section">
+            <h4 class="stats-title">Aperçu du jour</h4>
+            <div class="stats-grid">
+                <div class="stat-item" (click)="navigateTo('/rendez-vous')">
+                    <div class="stat-icon appointment">
+                        <i class="mdi mdi-calendar-check"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value">{{ stats.rendezVousAujourdhui || 0 }}</span>
+                        <span class="stat-label">RDV Aujourd'hui</span>
+                    </div>
+                </div>
+
+                <div class="stat-item" (click)="navigateTo('/factures')">
+                    <div class="stat-icon payment">
+                        <i class="mdi mdi-cash"></i>
+                    </div>
+                    <div class="stat-info">
+                        <span class="stat-value">{{ stats.paiementsEnAttente || 0 }}</span>
+                        <span class="stat-label">Paiements en attente</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation principale -->
+        <nav class="sidebar-nav">
+            <!-- Menu principal -->
+            <div class="nav-section">
+                <h5 class="nav-section-title">Navigation</h5>
+
+                <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
+                    <i class="mdi mdi-view-dashboard-outline nav-icon"></i>
+                    <span class="nav-text">Tableau de bord</span>
+                    <span class="nav-badge" *ngIf="stats.notifications > 0">{{ stats.notifications }}</span>
+                </a>
+
+                <a routerLink="/tournee-optimisee" routerLinkActive="active" class="nav-item">
+                    <i class="mdi mdi-map-marker-path nav-icon"></i>
+                    <span class="nav-text">Tournée optimisée</span>
+                </a>
+
+                <a routerLink="/rendez-vous" routerLinkActive="active" class="nav-item">
+                    <i class="mdi mdi-calendar-check nav-icon"></i>
+                    <span class="nav-text">Rendez-vous</span>
+                    <span class="nav-badge warning" *ngIf="stats.rendezVousAujourdhui > 0">
+                        {{ stats.rendezVousAujourdhui }}
+                    </span>
+                </a>
+
+                <a routerLink="/patients" routerLinkActive="active" class="nav-item">
+                    <i class="mdi mdi-account-group nav-icon"></i>
+                    <span class="nav-text">Patients</span>
+                </a>
+
+                <a routerLink="/factures" routerLinkActive="active" class="nav-item">
+                    <i class="mdi mdi-receipt nav-icon"></i>
+                    <span class="nav-text">Factures & Paiements</span>
+                    <span class="nav-badge error" *ngIf="stats.paiementsEnAttente > 0">
+                        {{ stats.paiementsEnAttente }}
+                    </span>
+                </a>
+            </div>
+
+            <!-- Menu médical -->
+            <div class="nav-section">
+                <h5 class="nav-section-title">Médical</h5>
+
+                <a routerLink="/dossiers-medicaux" routerLinkActive="active" class="nav-item">
+                    <i class="mdi mdi-medical-bag nav-icon"></i>
+                    <span class="nav-text">Dossiers médicaux</span>
+                </a>
+
+                <a routerLink="/ordonnances" routerLinkActive="active" class="nav-item">
+                    <i class="mdi mdi-pill nav-icon"></i>
+                    <span class="nav-text">Ordonnances</span>
+                </a>
+
+                <a routerLink="/consultations" routerLinkActive="active" class="nav-item">
+                    <i class="mdi mdi-stethoscope nav-icon"></i>
+                    <span class="nav-text">Consultations</span>
+                </a>
+            </div>
+
+            <!-- Paramètres -->
+            <div class="nav-section">
+                <h5 class="nav-section-title">Paramètres</h5>
+
+                <a routerLink="/profil" routerLinkActive="active" class="nav-item">
+                    <i class="mdi mdi-account-cog nav-icon"></i>
+                    <span class="nav-text">Mon profil</span>
+                </a>
+
+                <a routerLink="/parametres" routerLinkActive="active" class="nav-item">
+                    <i class="mdi mdi-cog-outline nav-icon"></i>
+                    <span class="nav-text">Paramètres</span>
+                </a>
+
+                <a routerLink="/aide" routerLinkActive="active" class="nav-item">
+                    <i class="mdi mdi-help-circle-outline nav-icon"></i>
+                    <span class="nav-text">Aide & Support</span>
+                </a>
+            </div>
+        </nav>
+    </div>
+
+    <!-- Footer de la sidebar -->
+    <div class="sidebar-footer" [class.hidden]="isCollapsed">
+        <div class="quick-actions">
+            <button (click)="toggleTheme()" class="action-btn" title="Changer le thème">
+                <i class="mdi" 
+                   [class.mdi-weather-sunny]="!isDarkTheme" 
+                   [class.mdi-weather-night]="isDarkTheme"></i>
+            </button>
+
+            <button (click)="goToSettings()" class="action-btn" title="Paramètres rapides">
+                <i class="mdi mdi-cog"></i>
+            </button>
+        </div>
+
+        <button (click)="logout()" class="logout-btn">
+            <i class="mdi mdi-logout"></i>
+            <span>Déconnexion</span>
+        </button>
+    </div>
+
+    <!-- Version réduite - Tooltips -->
+    <div class="sidebar-collapsed-content" *ngIf="isCollapsed">
+        <nav class="collapsed-nav">
+            <a routerLink="/dashboard" class="collapsed-nav-item" [title]="'Tableau de bord'">
+                <i class="mdi mdi-view-dashboard-outline"></i>
+            </a>
+
+            <a routerLink="/tournee-optimisee" class="collapsed-nav-item" [title]="'Tournée optimisée'">
+                <i class="mdi mdi-map-marker-path"></i>
+            </a>
+
+            <a routerLink="/rendez-vous" class="collapsed-nav-item" [title]="'Rendez-vous'">
+                <i class="mdi mdi-calendar-check"></i>
+            </a>
+
+            <a routerLink="/factures" class="collapsed-nav-item" [title]="'Factures'">
+                <i class="mdi mdi-receipt"></i>
+            </a>
+
+            <a routerLink="/profil" class="collapsed-nav-item" [title]="'Profil'">
+                <i class="mdi mdi-account-cog"></i>
+            </a>
+        </nav>
+
+        <div class="collapsed-actions">
+            <button (click)="toggleTheme()" class="collapsed-action-btn" [title]="'Changer le thème'">
+                <i class="mdi" 
+                   [class.mdi-weather-sunny]="!isDarkTheme" 
+                   [class.mdi-weather-night]="isDarkTheme"></i>
+            </button>
+
+            <button (click)="logout()" class="collapsed-action-btn logout" [title]="'Déconnexion'">
+                <i class="mdi mdi-logout"></i>
+            </button>
+        </div>
+    </div>
+</aside>

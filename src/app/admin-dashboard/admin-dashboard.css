@@ -1,0 +1,233 @@
+/* components/admin-dashboard/admin-dashboard.component.css */
+
+.container-fluid {
+    background-color: #f8f9fc;
+    min-height: 100vh;
+}
+
+.card {
+    border: none;
+    border-radius: 0.35rem;
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+    margin-bottom: 1.5rem;
+}
+
+.card-header {
+    background-color: #f8f9fc;
+    border-bottom: 1px solid #e3e6f0;
+    padding: 0.75rem 1.25rem;
+}
+
+.card-body {
+    padding: 1.25rem;
+}
+
+
+/* Styles pour les cartes de statistiques */
+
+.border-left-primary {
+    border-left: 0.25rem solid #4e73df !important;
+}
+
+.border-left-success {
+    border-left: 0.25rem solid #1cc88a !important;
+}
+
+.border-left-info {
+    border-left: 0.25rem solid #36b9cc !important;
+}
+
+.border-left-warning {
+    border-left: 0.25rem solid #f6c23e !important;
+}
+
+.border-left-danger {
+    border-left: 0.25rem solid #e74a3b !important;
+}
+
+.text-xs {
+    font-size: 0.7rem;
+}
+
+.text-gray-800 {
+    color: #5a5c69 !important;
+}
+
+.text-gray-300 {
+    color: #dddfeb !important;
+}
+
+
+/* Table styling */
+
+.table {
+    margin-bottom: 0;
+}
+
+.table th {
+    border-top: none;
+    font-weight: 600;
+    color: #6e707e;
+    background-color: #f8f9fc;
+    padding: 0.75rem;
+}
+
+.table td {
+    padding: 0.75rem;
+    vertical-align: middle;
+}
+
+.table-hover tbody tr:hover {
+    background-color: rgba(0, 0, 0, 0.025);
+}
+
+
+/* Badge styling */
+
+.badge {
+    font-size: 0.75em;
+    font-weight: 500;
+    padding: 0.35em 0.65em;
+}
+
+.badge.bg-success {
+    background-color: #1cc88a !important;
+}
+
+.badge.bg-danger {
+    background-color: #e74a3b !important;
+}
+
+.badge.bg-warning {
+    background-color: #f6c23e !important;
+    color: #2a2c30 !important;
+}
+
+.badge.bg-info {
+    background-color: #36b9cc !important;
+}
+
+
+/* Button group styling */
+
+.btn-group-sm>.btn {
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.2rem;
+}
+
+.btn-group .dropdown-toggle::after {
+    margin-left: 0.255em;
+}
+
+
+/* Pagination styling */
+
+.pagination {
+    margin-bottom: 0;
+}
+
+.page-item.active .page-link {
+    background-color: #4e73df;
+    border-color: #4e73df;
+}
+
+.page-link {
+    color: #4e73df;
+    border: 1px solid #dddfeb;
+}
+
+.page-link:hover {
+    color: #224abe;
+    background-color: #eaecf4;
+    border-color: #dddfeb;
+}
+
+
+/* Loading spinner */
+
+.spinner-border {
+    width: 2rem;
+    height: 2rem;
+}
+
+
+/* Responsive design */
+
+@media (max-width: 768px) {
+    .table-responsive {
+        font-size: 0.875rem;
+        border: 1px solid #e3e6f0;
+    }
+    .btn-group {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+    }
+    .btn-group .btn {
+        flex: 1;
+        min-width: 36px;
+        font-size: 0.75rem;
+    }
+    .card-header {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+    .card-header .btn {
+        width: 100%;
+    }
+}
+
+
+/* Empty state styling */
+
+.text-muted {
+    color: #858796 !important;
+}
+
+
+/* Status indicators */
+
+.table-warning {
+    background-color: rgba(253, 126, 20, 0.05);
+}
+
+
+/* Hover effects */
+
+.shadow {
+    transition: all 0.3s ease;
+}
+
+.shadow:hover {
+    box-shadow: 0 0.5rem 2rem 0 rgba(58, 59, 69, 0.2) !important;
+}
+
+
+/* Form controls */
+
+.form-control:focus {
+    border-color: #4e73df;
+    box-shadow: 0 0 0 0.2rem rgba(78, 115, 223, 0.25);
+}
+
+.form-check-input:checked {
+    background-color: #4e73df;
+    border-color: #4e73df;
+}
+
+
+/* Dropdown menu */
+
+.dropdown-menu {
+    box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.15);
+    border: 1px solid #e3e6f0;
+}
+
+.dropdown-item {
+    padding: 0.5rem 1rem;
+}
+
+.dropdown-item:hover {
+    background-color: #f8f9fc;
+    color: #2e59d9;
+}

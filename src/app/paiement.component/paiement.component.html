@@ -1,0 +1,255 @@
+<app-sidebar></app-sidebar>
+
+<div class="ml-72 p-6">
+    <!-- En-tête -->
+    <header class="mb-8">
+        <h1 class="text-3xl font-bold text-gray-900 mb-2">Gestion des Paiements</h1>
+        <p class="text-gray-600">Consultez et payez vos factures en toute simplicité</p>
+    </header>
+
+    <!-- Barre de recherche et filtre -->
+    <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+        <div class="relative w-full md:w-1/3">
+            <input type="text" placeholder="Rechercher une facture..." [(ngModel)]="searchTerm" (input)="onSearchChange()" class="input-search pl-10" />
+            <span class="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400">
+                🔍
+            </span>
+        </div>
+
+        <select [(ngModel)]="filterStatus" (change)="onFilterChange()" class="input-select w-full md:w-1/4">
+            <option value="">Tous les statuts</option>
+            <option value="EN_ATTENTE">En attente</option>
+            <option value="SUCCES">Payé</option>
+            <option value="ECHEC">Échec</option>
+            <option value="PARTIEL">Partiel</option>
+        </select>
+    </div>
+
+    <!-- Statistiques rapides -->
+    <section class="grid grid-cols-1 sm:grid-cols-3 gap-6 mb-8">
+        <div class="stat-card">
+            <div class="stat-icon bg-blue-100 text-blue-600">
+                📄
+            </div>
+            <div class="stat-content">
+                <p class="stat-label">Total facturé</p>
+                <p class="stat-value">{{ totalFactures | number:'1.0-0' }} XOF</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon bg-green-100 text-green-600">
+                ✓
+            </div>
+            <div class="stat-content">
+                <p class="stat-label">Total payé</p>
+                <p class="stat-value text-green-600">{{ totalPaye | number:'1.0-0' }} XOF</p>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon bg-yellow-100 text-yellow-600">
+                ⚡
+            </div>
+            <div class="stat-content">
+                <p class="stat-label">Reste à payer</p>
+                <p class="stat-value text-yellow-600">{{ totalRestant | number:'1.0-0' }} XOF</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- État de chargement -->
+    <div *ngIf="isLoading" class="loading-container">
+        <div class="spinner-large"></div>
+        <p class="loading-text">Chargement de vos factures...</p>
+    </div>
+
+    <!-- Liste des factures -->
+    <section *ngIf="!isLoading">
+        <div *ngIf="filteredFactures.length > 0; else noFactures" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <article *ngFor="let facture of filteredFactures" class="facture-card" [class.loading]="facture.isLoading">
+                <!-- En-tête de la carte -->
+                <header class="facture-header">
+                    <div class="facture-title">
+                        <h3 class="facture-number">{{ facture.numero }}</h3>
+                        <time class="facture-date">{{ facture.dateEmission | date:'dd/MM/yyyy' }}</time>
+                    </div>
+
+                    <span class="status-badge" [ngClass]="getStatusClass(facture.etatPaiement || '')">
+                        {{ getStatusLabel(facture.etatPaiement || '') }}
+                    </span>
+                </header>
+
+                <!-- Informations de la facture -->
+                <div class="facture-body">
+                    <!-- Informations personnes -->
+                    <div class="facture-info">
+                        <div class="info-item">
+                            <span class="info-label">Patient:</span>
+                            <span class="info-value">{{ facture.paiement?.patient?.nom || 'Non spécifié' }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Professionnel:</span>
+                            <span class="info-value">Dr. {{ facture.paiement?.professionnel?.nom || 'Non spécifié' }}</span>
+                        </div>
+                    </div>
+
+                    <!-- Montants -->
+                    <div class="montants-section">
+                        <div class="montant-total">
+                            <span class="montant-label">Montant total:</span>
+                            <span class="montant-value">{{ facture.montant | number:'1.0-0' }} XOF</span>
+                        </div>
+
+                        <div *ngIf="facture.montantTotal && facture.montantTotal > 0" class="montant-paye">
+                            <span class="montant-label">Déjà payé:</span>
+                            <span class="montant-value text-success">{{ facture.montantTotal | number:'1.0-0' }} XOF</span>
+                        </div>
+
+                        <div *ngIf="facture.montantASolder && facture.montantASolder > 0" class="montant-restant">
+                            <span class="montant-label">Reste à payer:</span>
+                            <span class="montant-value text-warning">{{ facture.montantASolder | number:'1.0-0' }} XOF</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Section de paiement -->
+                <footer class="facture-footer">
+                    <!-- Pour les factures avec solde -->
+                    <div *ngIf="facture.montantASolder && facture.montantASolder > 0" class="paiement-section">
+                        <div class="form-group">
+                            <label class="form-label">Montant à régler</label>
+                            <input type="number" [(ngModel)]="facture.montantASolder" (blur)="validateMontant(facture)" [max]="facture.montant" min="1" class="form-input" placeholder="Montant" />
+                            <small class="form-hint">
+                                Maximum: {{ facture.montant | number:'1.0-0' }} XOF
+                            </small>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Méthode de paiement</label>
+                            <select [(ngModel)]="facture.methode" class="form-select">
+                                <option value="Wave">Wave</option>
+                                <option value="Orange Money">Orange Money</option>
+                            </select>
+                        </div>
+
+                        <button class="btn-payer w-full" (click)="initierPaiement(facture)" [disabled]="!facture.montantASolder || facture.montantASolder <= 0 || facture.isLoading">
+                            <span *ngIf="facture.isLoading" class="button-loading"></span>
+                            {{ facture.isLoading ? 'Traitement...' : 'Payer ' + (facture.montantASolder | number:'1.0-0') + ' XOF' }}
+                        </button>
+
+                        <div *ngIf="currentFactureId === facture.id && paiementStatus" class="paiement-status">
+                            <span class="status-indicator" [ngClass]="getStatusClass(paiementStatus)">
+                                {{ getStatusLabel(paiementStatus) }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- État de paiement terminé -->
+                    <div *ngIf="facture.etatPaiement === 'SUCCES' && facture.paiement" class="paiement-success">
+                        <div class="success-content">
+                            <span class="success-icon">✓</span>
+                            <div class="success-details">
+                                <p class="success-message">Facture payée</p>
+                                <p class="success-date">
+                                    {{ facture.paiement.datePaiement | date:'dd/MM/yyyy à HH:mm' }}
+                                </p>
+                                <p class="success-methode">via {{ facture.paiement.methode }}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- En attente de paiement -->
+                    <div *ngIf="!facture.paiement && facture.etatPaiement === 'EN_ATTENTE'" class="paiement-pending">
+                        <p>En attente de paiement</p>
+                    </div>
+
+                    <!-- Lien PDF -->
+                    <div *ngIf="facture.urlPdf" class="pdf-section">
+                        <button (click)="downloadPdf(facture)" class="btn-pdf">
+                            📄 Télécharger la facture PDF
+                        </button>
+                    </div>
+                </footer>
+            </article>
+        </div>
+
+        <ng-template #noFactures>
+            <div class="empty-state">
+                <div class="empty-icon">📄</div>
+                <h3 class="empty-title">Aucune facture disponible</h3>
+                <p class="empty-description">
+                    Vos factures apparaîtront ici après vos consultations.
+                </p>
+            </div>
+        </ng-template>
+    </section>
+</div>
+
+<!-- Modal QR Code -->
+<div *ngIf="showQrModal" class="modal-overlay" (click)="closeQrModal()" [class.modal-visible]="showQrModal">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+        <!-- En-tête du modal -->
+        <header class="modal-header">
+            <h2 class="modal-title">Paiement en cours</h2>
+            <button (click)="closeQrModal()" class="modal-close" aria-label="Fermer">
+                &times;
+            </button>
+        </header>
+
+        <!-- Contenu du modal -->
+        <div class="modal-body">
+            <!-- Statut du paiement -->
+            <div *ngIf="paiementStatus" class="paiement-status-modal">
+                <div class="status-display" [ngClass]="getStatusClass(paiementStatus)">
+                    {{ getStatusLabel(paiementStatus) }}
+                </div>
+
+                <!-- Indicateurs selon le statut -->
+                <div *ngIf="paiementStatus === 'EN_ATTENTE'" class="status-pending-content">
+                    <div class="spinner-modal"></div>
+                    <p class="status-message">En attente de confirmation...</p>
+                </div>
+
+                <div *ngIf="paiementStatus === 'SUCCES'" class="status-success-content">
+                    <div class="success-icon-modal">✅</div>
+                    <p class="status-message success">Paiement confirmé !</p>
+                </div>
+
+                <div *ngIf="paiementStatus === 'ECHEC'" class="status-error-content">
+                    <div class="error-icon-modal">❌</div>
+                    <p class="status-message error">Échec du paiement</p>
+                </div>
+            </div>
+
+            <!-- QR Code -->
+            <div *ngIf="paiementStatus === 'EN_ATTENTE'" class="qr-section">
+                <div class="qr-container">
+                    <app-qr-code *ngIf="qrCodeData" [value]="qrCodeData"></app-qr-code>
+                </div>
+
+                <div class="instructions">
+                    <h4 class="instructions-title">Comment payer :</h4>
+                    <ol class="instructions-list">
+                        <li>Ouvrez votre application de paiement mobile</li>
+                        <li>Scannez le QR code ci-dessus</li>
+                        <li>Confirmez le paiement dans votre application</li>
+                    </ol>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pied du modal -->
+        <footer class="modal-footer">
+            <div class="footer-actions">
+                <button (click)="closeQrModal()" class="btn-secondary">
+                    {{ (paiementStatus === 'SUCCES' || paiementStatus === 'ECHEC') ? 'Fermer' : 'Annuler' }}
+                </button>
+
+                <a *ngIf="qrCodeData && paiementStatus === 'EN_ATTENTE'" [href]="qrCodeData" target="_blank" class="btn-primary">
+                    Ouvrir dans l'application
+                </a>
+            </div>
+        </footer>
+    </div>
+</div>

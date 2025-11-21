@@ -1,0 +1,167 @@
+<div class="stepper-container">
+
+    <!-- Navigation rapide entre étapes -->
+    <div class="stepper-navigation-bar" *ngIf="steps.length > 3">
+        <div class="nav-buttons-container">
+            <button *ngFor="let step of steps; let i = index" class="nav-step-button" [class.active]="activeStepIndex === i" [class.completed]="isStepCompleted(i)" (click)="jumpToStep(i)" [matTooltip]="step.title">
+                <div class="nav-step-icon">
+                    <i [ngClass]="getStepIcon(step.key)" class="bi"></i>
+                </div>
+                <span class="nav-step-label">{{ i + 1 }}</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Stepper principal -->
+    <mat-horizontal-stepper [linear]="true" [selectedIndex]="visibleActiveIndex" class="custom-stepper">
+        <ng-container *ngFor="let step of visibleSteps; let i = index">
+            <mat-step [stepControl]="step.form" [ngClass]="{ 'active-step': activeStepIndex === (currentIndex + i) }">
+                <form [formGroup]="step.form" [@stepContentAnimation]>
+
+                    <!-- HEADER AVEC ICÔNE ET LABEL -->
+                    <ng-template matStepLabel>
+                        <div class="step-header-container" [class.active]="activeStepIndex === (currentIndex + i)" [class.completed]="isStepCompleted(currentIndex + i)" [class.valid]="step.form.valid" [class.invalid]="step.form.invalid && step.form.dirty">
+
+                            <!-- Cercle de progression -->
+                            <div class="step-progress-ring">
+                                <div class="progress-circle" [style.background]="getProgressGradient(step.key)">
+                                    <div class="progress-mask" [style.transform]="'rotate(' + (step.form.valid ? 360 : getCompletionAngle(step.form)) + 'deg)'">
+                                    </div>
+                                </div>
+
+                                <!-- Icône principale -->
+                                <div class="step-icon-container">
+                                    <i [ngClass]="getStepIcon(step.key)" class="step-main-icon"></i>
+
+                                    <!-- Badge de statut -->
+                                    <div class="status-badge" *ngIf="step.form.dirty">
+                                        <i [class]="getStatusIcon(step.form)"></i>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Contenu textuel -->
+                            <div class="step-content">
+                                <!-- Indicateur numérique -->
+                                <div class="step-number-indicator">
+                                    <span class="step-number">{{ currentIndex + i + 1 }}</span>
+                                    <span class="step-total">/{{ steps.length }}</span>
+                                </div>
+
+                                <!-- Texte principal -->
+                                <div class="step-text-content">
+                                    <h3 class="step-title">
+                                        {{ step.title }}
+                                        <span class="step-required-asterisk" *ngIf="isStepRequired(step)">*</span>
+                                    </h3>
+                                    <p class="step-subtitle">{{ step.subtitle }}</p>
+
+                                    <!-- Indicateur de progression -->
+                                    <div class="step-completion-indicator">
+                                        <div class="completion-bar">
+                                            <div class="completion-fill" [style.width.%]="getFormCompletion(step.form)">
+                                            </div>
+                                        </div>
+                                        <!-- <span class="completion-text">
+                        {{ getFormCompletion(step.form) }}% complété
+                    </span> -->
+                                    </div>
+                                </div>
+
+                                <!-- Indicateur de statut -->
+                                <div class="step-status-indicator">
+                                    <div class="status-dot" [class.valid]="step.form.valid" [class.invalid]="step.form.invalid && step.form.dirty" [class.pending]="step.form.pending" [class.pristine]="step.form.pristine">
+                                    </div>
+                                    <span class="status-text">
+                    {{ getStatusText(step.form) }}
+                </span>
+                                </div>
+                            </div>
+
+                            <!-- Effet de halo pour l'étape active -->
+                            <div class="step-halo-effect" *ngIf="activeStepIndex === (currentIndex + i)"></div>
+
+                            <!-- Indicateur de focus -->
+                            <div class="step-focus-indicator"></div>
+                        </div>
+                    </ng-template>
+
+                    <!-- CONTENU DU STEP -->
+                    <div class="form-card-3d space-y-6">
+                        <ng-container [ngSwitch]="step.key">
+                            <app-infos-urgence *ngSwitchCase="'infos'" [form]="step.form" [countryCallingCodes]="countryCallingCodes"></app-infos-urgence>
+                            <app-antecedents-form *ngSwitchCase="'antecedents'" [form]="step.form"></app-antecedents-form>
+                            <app-examen-clinique-form *ngSwitchCase="'examenClinique'" [form]="step.form"></app-examen-clinique-form>
+                            <app-examens-complementaires *ngSwitchCase="'examensComplementaires'" [form]="step.form"></app-examens-complementaires>
+                            <app-traitements *ngSwitchCase="'traitements'" [form]="step.form"></app-traitements>
+                            <app-diagnostic-medical *ngSwitchCase="'diagnosticMedical'" [form]="step.form"></app-diagnostic-medical>
+                            <app-evolution-suivi *ngSwitchCase="'evolutionSuivi'" [form]="step.form"></app-evolution-suivi>
+                            <app-correspondances *ngSwitchCase="'correspondances'" [form]="step.form"></app-correspondances>
+                        </ng-container>
+                    </div>
+
+                    <!-- BOUTONS AMÉLIORÉS -->
+                    <div class="stepper-actions-container">
+                        <div class="actions-left">
+                            <!-- Bouton Précédent -->
+                            <button type="button" class="nav-button prev-button" mat-stroked-button (click)="previousStep()" [disabled]="activeStepIndex === 0" [class.pulse-glow]="activeStepIndex > 0">
+                                <div class="button-content">
+                                    <i class="bi bi-chevron-left button-icon"></i>
+                                    <span class="button-text">Précédent</span>
+                                </div>
+                                <div class="button-background"></div>
+                            </button>
+                        </div>
+
+                        <div class="actions-right">
+                            <!-- Bouton Enregistrer -->
+                            <button type="button" class="nav-button save-button" mat-stroked-button (click)="savePartial()" [disabled]="step.form.invalid" [class.save-pulse]="step.form.valid && step.form.dirty">
+                                <div class="button-content">
+                                    <i class="bi bi-cloud-arrow-up button-icon"></i>
+                                    <span class="button-text">Sauvegarder</span>
+                                </div>
+                                <div class="button-background"></div>
+                            </button>
+
+                            <!-- Bouton Suivant/Terminer -->
+                            <button type="button" class="nav-button prev-button" mat-raised-button color="primary" (click)="nextStep()" [class.finish-button]="activeStepIndex === steps.length - 1" [class.pulse-glow]="step.form.valid">
+                                <div class="button-content">
+                                    <span class="button-text">
+                                        {{ activeStepIndex === steps.length - 1 ? 'Finaliser' : 'Suivant' }}
+                                    </span>
+                                    <i [class]="activeStepIndex === steps.length - 1 ? 'bi bi-check-lg button-icon' : 'bi bi-chevron-right button-icon'"></i>
+                                </div>
+                                <div class="button-background"></div>
+                                <div class="progress-ring" *ngIf="isSaving"></div>
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </mat-step>
+        </ng-container>
+    </mat-horizontal-stepper>
+
+    <!-- Bouton Réinitialiser amélioré -->
+    <div class="reset-section">
+        <button class="reset-button" mat-stroked-button color="warn" (click)="resetStepper()" [matTooltip]="'Réinitialiser tout le formulaire'">
+            <div class="button-content">
+                <i class="bi bi-arrow-clockwise button-icon"></i>
+                <span class="button-text">Réinitialiser le dossier</span>
+            </div>
+            <div class="confirmation-overlay" *ngIf="showResetConfirmation">
+                <span class="confirmation-text">Confirmer ?</span>
+            </div>
+        </button>
+
+        <!-- Indicateur de progression globale -->
+        <div class="global-progress" *ngIf="completionPercentage > 0">
+            <div class="progress-info">
+                <span class="progress-text">Progression globale</span>
+                <span class="progress-percentage">{{ completionPercentage }}%</span>
+            </div>
+            <div class="progress-bar-global">
+                <div class="progress-fill-global" [style.width.%]="completionPercentage"></div>
+            </div>
+        </div>
+    </div>
+</div>

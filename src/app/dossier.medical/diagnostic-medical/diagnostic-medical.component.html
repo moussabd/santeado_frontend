@@ -1,0 +1,194 @@
+<div class="form-container bg-white p-8 rounded-2xl shadow-lg border border-gray-100 space-y-8">
+
+    <!-- En-tête principal -->
+    <div class="flex items-center gap-3 mb-2">
+        <div class="bg-purple-100 p-3 rounded-xl">
+            <i class="bi bi-heart-pulse text-purple-600 text-2xl"></i>
+        </div>
+        <div>
+            <h2 class="text-2xl font-bold text-gray-800">Diagnostic Médical</h2>
+            <p class="text-gray-600 text-sm">Renseignez le diagnostic principal et les diagnostics secondaires du patient</p>
+        </div>
+    </div>
+
+    <!-- Carte Diagnostic Principal -->
+    <div class="antecedent-card group">
+        <!-- En-tête de la carte -->
+        <div class="card-header">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="icon-container bg-blue-100">
+                        <i class="bi bi-clipboard2-pulse text-blue-600 text-lg"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="card-title">Diagnostic Principal</h3>
+                        <p class="card-description">Saisissez le diagnostic principal et son code ICD correspondant</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contenu du formulaire -->
+        <div class="space-y-4">
+            <!-- Diagnostic principal -->
+            <div class="space-y-2">
+                <label class="input-label flex items-center gap-2">
+                    <i class="bi bi-prescription2 text-blue-500"></i>
+                    Diagnostic principal
+                </label>
+                <mat-form-field appearance="fill" class="w-full custom-mat-field">
+                    <input matInput placeholder="Ex : Pneumonie" formControlName="diagnosticPrincipal" required />
+                    <mat-error *ngIf="form.get('diagnosticPrincipal')?.hasError('required')">
+                        Diagnostic principal requis
+                    </mat-error>
+                </mat-form-field>
+            </div>
+
+            <!-- Code ICD avec autocomplétion -->
+            <div class="space-y-2">
+                <label class="input-label flex items-center gap-2">
+                    <i class="bi bi-code-slash text-blue-500"></i>
+                    Code principal (ICD)
+                </label>
+                <mat-form-field appearance="fill" class="w-full custom-mat-field">
+                    <input type="text" matInput formControlName="codePrincipal" [matAutocomplete]="auto" placeholder="Ex : A00 - Choléra" />
+                    <mat-autocomplete #auto="matAutocomplete" (optionSelected)="selectCode($event.option.value)">
+                        <mat-option *ngFor="let code of (filteredCodes$ | async)" [value]="code">
+                            <div class="flex flex-col">
+                                <span class="font-semibold">{{ code.code }} - {{ code.title }}</span>
+                                <small class="text-gray-500 truncate">{{ code.description }}</small>
+                            </div>
+                        </mat-option>
+                    </mat-autocomplete>
+                </mat-form-field>
+            </div>
+
+            <!-- Système de codification -->
+            <div class="space-y-2">
+                <label class="input-label flex items-center gap-2">
+                    <i class="bi bi-gear text-blue-500"></i>
+                    Système de codification
+                </label>
+                <mat-form-field appearance="fill" class="w-full custom-mat-field">
+                    <mat-select formControlName="systemeCodification" required>
+                        <mat-option value="ICD-10">ICD-10</mat-option>
+                        <mat-option value="ICD-11">ICD-11</mat-option>
+                        <mat-option value="CIM">CIM</mat-option>
+                    </mat-select>
+                    <mat-error *ngIf="form.get('systemeCodification')?.hasError('required')">
+                        Système requis
+                    </mat-error>
+                </mat-form-field>
+            </div>
+        </div>
+    </div>
+
+    <!-- Carte Diagnostics Secondaires -->
+    <div class="antecedent-card group">
+        <!-- En-tête de la carte -->
+        <div class="card-header">
+            <div class="flex items-start justify-between mb-4">
+                <div class="flex items-center gap-3 flex-1 min-w-0">
+                    <div class="icon-container bg-green-100">
+                        <i class="bi bi-clipboard2-plus text-green-600 text-lg"></i>
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <h3 class="card-title">Diagnostics Secondaires</h3>
+                        <p class="card-description">Ajoutez les diagnostics secondaires associés</p>
+                    </div>
+                </div>
+
+                <!-- Compteur d'items -->
+                <div class="counter-badge" [class.warning]="isNearLimit()" [class.error]="!canAddMore()">
+                    {{ diagnosticsSecondaires.length }}
+                    <span>/{{ maxSecondaryDiagnostics }}</span>
+                </div>
+            </div>
+
+            <!-- Barre de progression -->
+            <div class="progress-container">
+                <div class="progress-bar">
+                    <div class="progress-fill" [style.width.%]="getProgressPercentage()" [class.warning]="isNearLimit()" [class.error]="!canAddMore()"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Zone de saisie -->
+        <div class="input-section">
+            <div class="space-y-2 flex-1">
+                <label class="input-label flex items-center gap-2">
+                    <i class="bi bi-plus-circle text-blue-500"></i>
+                    Ajouter un diagnostic secondaire
+                </label>
+                <div class="relative">
+                    <input type="text" [formControl]="secondaryControl" placeholder="Ex : Hypertension" [disabled]="!canAddMore()" class="w-full pl-10 pr-4 py-3 border border-gray-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition"
+                        [class.border-red-500]="shouldShowError()" [class.opacity-50]="!canAddMore()" />
+                    <i class="bi bi-text-paragraph absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400"></i>
+
+                    <!-- Indicateur de caractères -->
+                    <div class="absolute right-3 top-1/2 transform -translate-y-1/2 flex items-center gap-2">
+                        <span class="character-count" [class.warning]="(secondaryControl.value?.length || 0)> 50">
+                            {{ secondaryControl.value?.length || 0 }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Message d'erreur -->
+                <div *ngIf="shouldShowError()" class="text-red-500 text-sm">
+                    {{ getFieldError() }}
+                </div>
+            </div>
+
+            <!-- Bouton d'ajout -->
+            <button (click)="addSecondary()" [disabled]="!secondaryControl.value?.trim() || !canAddMore()" class="add-button bg-blue-600 text-white p-3 rounded-xl shadow hover:bg-blue-700 transition flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+                title="Ajouter ce diagnostic secondaire">
+                <i class="bi bi-plus-lg text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Liste des diagnostics secondaires -->
+        <div class="chips-section mt-4" *ngIf="diagnosticsSecondaires.length > 0">
+            <div class="flex flex-wrap gap-2">
+                <div *ngFor="let ctrl of diagnosticsSecondaires.controls; let i = index" class="custom-chip bg-green-100 text-green-800 px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-2 group/chip">
+                    <span class="chip-text">{{ ctrl.value }}</span>
+                    <button (click)="removeSecondary(i)" class="chip-remove text-green-600 hover:text-green-800 transition opacity-0 group-hover/chip:opacity-100" [attr.aria-label]="'Supprimer ' + ctrl.value">
+                        <i class="bi bi-x text-sm"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- État vide -->
+        <div class="empty-state mt-4" *ngIf="diagnosticsSecondaires.length === 0">
+            <div class="empty-content bg-gray-50 rounded-xl p-6 text-center">
+                <i class="bi bi-inbox text-gray-400 text-2xl mb-2"></i>
+                <p class="empty-text text-gray-500 text-sm">Aucun diagnostic secondaire</p>
+                <p class="empty-hint text-gray-400 text-xs mt-1">Commencez à taper pour ajouter des diagnostics</p>
+            </div>
+        </div>
+
+        <!-- Actions de la carte -->
+        <div class="card-actions mt-4 pt-4 border-t border-gray-200 flex justify-between items-center">
+            <button (click)="clearAllSecondary()" class="text-xs text-gray-500 hover:text-red-600 transition flex items-center gap-1" *ngIf="diagnosticsSecondaires.length > 0">
+                <i class="bi bi-trash"></i>
+                Tout supprimer
+            </button>
+
+            <div class="text-xs text-gray-400">
+                {{ getRemainingItems() }} restant(s)
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions globales -->
+    <div class="flex justify-between items-center pt-6 border-t border-gray-200">
+        <div class="text-sm text-gray-500">
+            <i class="bi bi-info-circle mr-1"></i> Tous les champs sont sauvegardés automatiquement
+        </div>
+
+        <button (click)="validateForm()" class="bg-green-600 text-white px-6 py-3 rounded-xl shadow hover:bg-green-700 transition flex items-center gap-2">
+            <i class="bi bi-check2-circle"></i>
+            Valider le diagnostic
+        </button>
+    </div>
+</div>

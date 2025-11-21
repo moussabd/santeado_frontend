@@ -1,0 +1,202 @@
+<div class="form-container bg-white p-8 rounded-2xl shadow-lg border border-gray-100 space-y-8">
+
+    <!-- En-tête principal -->
+    <div class="flex items-center gap-3 mb-2">
+        <div class="bg-blue-100 p-3 rounded-xl">
+            <i class="bi bi-capsule text-blue-600 text-2xl"></i>
+        </div>
+        <div>
+            <h2 class="text-2xl font-bold text-gray-800">Traitements et Prescriptions</h2>
+            <p class="text-gray-600 text-sm">Médicaments, soins paramédicaux et interventions programmées</p>
+        </div>
+    </div>
+
+    <div [formGroup]="form" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-6">
+
+        <!-- 💊 Médicaments Prescrits -->
+        <div class="treatment-card bg-gradient-to-br from-pink-50 to-white p-6 rounded-2xl shadow-lg border border-pink-100 space-y-6">
+            <div class="flex items-center gap-3">
+                <div class="bg-pink-100 p-3 rounded-xl">
+                    <i class="bi bi-capsule-pill text-pink-600 text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">Médicaments Prescrits</h3>
+                    <p class="text-gray-600 text-xs">Prescriptions médicamenteuses et posologies</p>
+                </div>
+                <span class="bg-pink-100 text-pink-800 px-2 py-1 rounded-full text-xs font-semibold ml-auto">
+                    {{ medicaments.length }}
+                </span>
+            </div>
+
+            <div formArrayName="medicaments" class="space-y-4">
+                <!-- Liste des médicaments -->
+                <div *ngFor="let med of medicaments.controls; let i = index" [formGroupName]="i" class="bg-white p-4 rounded-xl border border-gray-200 space-y-4 group hover:border-pink-300 transition">
+
+                    <!-- En-tête de la carte médicament -->
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-semibold text-gray-700 text-sm">Médicament #{{ i + 1 }}</h4>
+                        <button type="button" (click)="removeEntry(medicaments, i)" class="text-gray-400 hover:text-red-600 transition opacity-0 group-hover:opacity-100">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+
+                    <!-- Champs du médicament -->
+                    <div class="space-y-4">
+                        <!-- Nom du médicament -->
+                        <div class="space-y-2">
+                            <label class="input-label flex items-center gap-2">
+                                <i class="bi bi-capsule text-blue-500"></i>
+                                Nom du médicament *
+                            </label>
+                            <input type="text" formControlName="nom" placeholder="Ex: Paracétamol, Amoxicilline..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm" />
+                        </div>
+
+                        <!-- Posologie et Voie -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="space-y-2">
+                                <label class="input-label flex items-center gap-2">
+                                    <i class="bi bi-clock text-green-500"></i>
+                                    Posologie
+                                </label>
+                                <input type="text" formControlName="posologie" placeholder="Ex: 1 comprimé 3x/jour" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm" />
+                            </div>
+                            <div class="space-y-2">
+                                <label class="input-label flex items-center gap-2">
+                                    <i class="bi bi-droplet text-purple-500"></i>
+                                    Voie
+                                </label>
+                                <input type="text" formControlName="voie" placeholder="Ex: Orale, IV, IM..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm" />
+                            </div>
+                        </div>
+
+                        <!-- Durée et Commentaire -->
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="space-y-2">
+                                <label class="input-label flex items-center gap-2">
+                                    <i class="bi bi-calendar text-orange-500"></i>
+                                    Durée (jours)
+                                </label>
+                                <input type="number" formControlName="duree" placeholder="Ex: 7" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm" />
+                            </div>
+                        </div>
+
+                        <!-- Commentaire -->
+                        <div class="space-y-2">
+                            <label class="input-label flex items-center gap-2">
+                                <i class="bi bi-chat-left-text text-gray-500"></i>
+                                Commentaire
+                            </label>
+                            <textarea formControlName="commentaire" placeholder="Instructions particulières, précautions..." rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm resize-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bouton d'ajout -->
+                <button type="button" (click)="addMedicament()" class="w-full bg-pink-600 text-white px-4 py-3 rounded-xl hover:bg-pink-700 transition flex items-center justify-center gap-2 font-semibold text-sm">
+                    <i class="bi bi-plus-circle"></i>
+                    Ajouter un médicament
+                </button>
+
+                <!-- État vide -->
+                <div *ngIf="medicaments.length === 0" class="bg-gray-50 rounded-xl p-6 text-center">
+                    <i class="bi bi-capsule text-gray-400 text-2xl mb-2"></i>
+                    <p class="text-gray-500 text-sm">Aucun médicament prescrit</p>
+                    <p class="text-gray-400 text-xs mt-1">Ajoutez vos premières prescriptions</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 🧑‍⚕️ Soins Paramédicaux -->
+        <div class="treatment-card bg-gradient-to-br from-teal-50 to-white p-6 rounded-2xl shadow-lg border border-teal-100 space-y-6">
+            <div class="flex items-center gap-3">
+                <div class="bg-teal-100 p-3 rounded-xl">
+                    <i class="bi bi-heart-pulse text-teal-600 text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold text-gray-800">Soins Paramédicaux</h3>
+                    <p class="text-gray-600 text-xs">Soins infirmiers et techniques</p>
+                </div>
+                <span class="bg-teal-100 text-teal-800 px-2 py-1 rounded-full text-xs font-semibold ml-auto">
+                    {{ soinsParamedicaux.length }}
+                </span>
+            </div>
+
+            <div formArrayName="soinsParamedicaux" class="space-y-4">
+                <!-- Liste des soins -->
+                <div *ngFor="let soin of soinsParamedicaux.controls; let i = index" [formGroupName]="i" class="bg-white p-4 rounded-xl border border-gray-200 space-y-4 group hover:border-teal-300 transition">
+
+                    <!-- En-tête de la carte soin -->
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-semibold text-gray-700 text-sm">Soin #{{ i + 1 }}</h4>
+                        <button type="button" (click)="removeEntry(soinsParamedicaux, i)" class="text-gray-400 hover:text-red-600 transition opacity-0 group-hover:opacity-100">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+
+                    <!-- Champs du soin -->
+                    <div class="space-y-4">
+                        <!-- Type de soin -->
+                        <div class="space-y-2">
+                            <label class="input-label flex items-center gap-2">
+                                <i class="bi bi-clipboard-plus text-blue-500"></i>
+                                Type de soin *
+                            </label>
+                            <input type="text" formControlName="typeSoin" placeholder="Ex: Pansement, Prise de tension..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm" />
+                        </div>
+
+                        <!-- Fréquence -->
+                        <div class="space-y-2">
+                            <label class="input-label flex items-center gap-2">
+                                <i class="bi bi-arrow-repeat text-green-500"></i>
+                                Fréquence
+                            </label>
+                            <input type="text" formControlName="frequence" placeholder="Ex: Quotidien, 2x/semaine..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm" />
+                        </div>
+
+                        <!-- Commentaire -->
+                        <div class="space-y-2">
+                            <label class="input-label flex items-center gap-2">
+                                <i class="bi bi-chat-left-text text-gray-500"></i>
+                                Commentaire
+                            </label>
+                            <textarea formControlName="commentaire" placeholder="Instructions, précautions, observations..." rows="2" class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-transparent transition text-sm resize-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bouton d'ajout -->
+                <button type="button" (click)="addSoin()" class="w-full bg-teal-600 text-white px-4 py-3 rounded-xl hover:bg-teal-700 transition flex items-center justify-center gap-2 font-semibold text-sm">
+                    <i class="bi bi-plus-circle"></i>
+                    Ajouter un soin
+                </button>
+
+                <!-- État vide -->
+                <div *ngIf="soinsParamedicaux.length === 0" class="bg-gray-50 rounded-xl p-6 text-center">
+                    <i class="bi bi-heart-pulse text-gray-400 text-2xl mb-2"></i>
+                    <p class="text-gray-500 text-sm">Aucun soin paramédical programmé</p>
+                    <p class="text-gray-400 text-xs mt-1">Ajoutez vos premiers soins</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Actions globales -->
+    <div class="flex justify-between items-center pt-6 border-t border-gray-200">
+        <div class="text-sm text-gray-500 flex items-center gap-2">
+            <i class="bi bi-info-circle"></i> Traitements enregistrés automatiquement
+        </div>
+
+        <div class="flex gap-3">
+            <button type="button" (click)="clearAll()" class="bg-gray-200 text-gray-700 px-6 py-3 rounded-xl shadow hover:bg-gray-300 transition flex items-center gap-2">
+                <i class="bi bi-arrow-clockwise"></i>
+                Tout réinitialiser
+            </button>
+
+            <button type="button" (click)="validateForm()" class="bg-green-600 text-white px-6 py-3 rounded-xl shadow hover:bg-green-700 transition flex items-center gap-2">
+                <i class="bi bi-check2-circle"></i>
+                Valider les traitements
+            </button>
+        </div>
+    </div>
+</div>
